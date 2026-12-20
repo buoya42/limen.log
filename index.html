@@ -545,7 +545,7 @@ body.loading{overflow:hidden}
 <div class="limen-loader" id="limenLoader" role="status" aria-label="Loading LIMEN.LOG">
   <div class="loader-content">
     <div class="loader-word-stage" aria-hidden="true">
-      <span class="loader-word" id="loaderWord">unreal</span>
+      <span class="loader-word" id="loaderWord" lang="en" dir="auto">unreal</span>
     </div>
     <div class="loader-progress" aria-hidden="true"><span></span></div>
     <div class="loader-status">loading...</div>
@@ -557,7 +557,7 @@ body.loading{overflow:hidden}
 <header class="hero">
 <div class="intro"><h1>LIMEN.LOG</h1><div class="definition"><div class="word"><em>liminal</em> <span>/ˈlɪm.ɪ.nəl/</span></div><p>From Latin <i>līmen</i> (“threshold”), an eerie, endless transitional space suspended just outside normal reality.</p></div></div>
 </header>
-<section class="gallery-area" aria-label="About us"><div class="gallery-heading"><div class="gallery-heading-copy"><span class="eyebrow">A CLOSER LOOK</span><p>Six fragments. One unfolding story.</p></div><div class="section-readout" aria-live="polite"><span id="activeSection">—</span><span class="readout-divider">/</span><span>06</span></div></div><div class="gallery" id="gallery"></div><section class="selected-note" id="selectedNote" aria-live="polite" hidden><div class="selected-note-side"><span class="eyebrow" id="selectedKicker">ENTRY / 01</span><span class="selected-note-mark">✳</span></div><div class="selected-note-copy"><h2 id="selectedTitle">Your title goes here</h2><p id="selectedDescription">Your text about this part of your purpose will appear here.</p><p class="selected-note-extra" id="selectedExtra">A longer introduction to this section can go here when you are ready to share it.</p></div></section></section><section class="manifesto" aria-label="A note about this space"><div class="manifesto-rule"><span>AN OPEN NOTE</span><span>06 / 06</span></div><div class="manifesto-content"><div class="manifesto-heading"><span class="eyebrow">BEYOND THE SURFACE</span><h2>A little more<br><em>about this place.</em></h2></div><div class="manifesto-copy"><p>The story behind this space belongs here: who you are, what brings you together, and what you hope people take away from it.</p><span>YOUR STORY · YOUR WORDS · YOUR SPACE</span></div></div></section>
+<section class="gallery-area" aria-label="About us"><div class="gallery-heading"><div class="gallery-heading-copy"><span class="eyebrow">A CLOSER LOOK</span><p>Six fragments. One unfolding story.</p></div><div class="section-readout" id="sectionReadout" aria-live="polite" aria-label="No gallery card selected, 6 total"><span id="activeSection">—</span><span class="readout-divider">/</span><span>06</span></div></div><div class="gallery" id="gallery"></div><section class="selected-note" id="selectedNote" aria-live="polite" hidden><div class="selected-note-side"><span class="eyebrow" id="selectedKicker">ENTRY / 01</span><span class="selected-note-mark">✳</span></div><div class="selected-note-copy"><h2 id="selectedTitle">Your title goes here</h2><p id="selectedDescription">Your text about this part of your purpose will appear here.</p><p class="selected-note-extra" id="selectedExtra">A longer introduction to this section can go here when you are ready to share it.</p></div></section></section><section class="manifesto" aria-label="A note about this space"><div class="manifesto-rule"><span>AN OPEN NOTE</span><span>06 / 06</span></div><div class="manifesto-content"><div class="manifesto-heading"><span class="eyebrow">BEYOND THE SURFACE</span><h2>A little more<br><em>about this place.</em></h2></div><div class="manifesto-copy"><p>The story behind this space belongs here: who you are, what brings you together, and what you hope people take away from it.</p><span>YOUR STORY · YOUR WORDS · YOUR SPACE</span></div></div></section>
 <footer class="site-footer"><span>Somewhere between here and elsewhere.</span><span class="footer-mark">LIMEN.LOG <i>—</i> THE SPACE BETWEEN</span></footer>
 </main>
 <script>
@@ -568,7 +568,23 @@ bannerAsset.src="https://buoya42.github.io/limen.log/assets/banner.png";
 
 const gallery=document.querySelector("#gallery");
 const activeSection=document.querySelector("#activeSection");
+const sectionReadout=document.querySelector("#sectionReadout");
 const selectedNote=document.querySelector("#selectedNote");
+let hoveredSection=null;
+let keyboardSection=null;
+
+function refreshActiveSection(){
+  const pinned=gallery.querySelector(".tile.is-active");
+  const pinnedIndex=pinned?Number(pinned.dataset.index):null;
+  const index=hoveredSection??keyboardSection??pinnedIndex;
+  activeSection.textContent=index===null?"—":String(index+1).padStart(2,"0");
+  if(sectionReadout){
+    sectionReadout.setAttribute(
+      "aria-label",
+      index===null?"No gallery card selected, 6 total":`Gallery card ${index+1} of 6`
+    );
+  }
+}
 const selectedKicker=document.querySelector("#selectedKicker");
 const selectedTitle=document.querySelector("#selectedTitle");
 const selectedDescription=document.querySelector("#selectedDescription");
@@ -587,6 +603,7 @@ sources.forEach((src,index)=>{
   const section=sections[index];
   const panel=document.createElement("button");
   panel.className="tile";
+  panel.dataset.index=String(index);
   panel.type="button";
   panel.setAttribute("aria-expanded","false");
   panel.setAttribute("aria-label","Reveal details for section "+(index+1));
@@ -621,6 +638,30 @@ sources.forEach((src,index)=>{
   info.append(kicker,title,description,hint);
   panel.append(image,info);
   panel.addEventListener("click",()=>toggleSection(panel,hint,index));
+  panel.addEventListener("pointerenter",()=>{
+    if(canHover){
+      hoveredSection=index;
+      refreshActiveSection();
+    }
+  });
+  panel.addEventListener("pointerleave",()=>{
+    if(canHover&&hoveredSection===index){
+      hoveredSection=null;
+      refreshActiveSection();
+    }
+  });
+  panel.addEventListener("focus",()=>{
+    if(panel.matches(":focus-visible")){
+      keyboardSection=index;
+      refreshActiveSection();
+    }
+  });
+  panel.addEventListener("blur",()=>{
+    if(keyboardSection===index){
+      keyboardSection=null;
+      refreshActiveSection();
+    }
+  });
   gallery.append(panel);
 });
 
@@ -638,7 +679,7 @@ function toggleSection(panel,hint,index){
     panel.classList.add("is-active");
     panel.setAttribute("aria-expanded","true");
     hint.textContent="Click to close";
-    activeSection.textContent=String(index+1).padStart(2,"0");
+    refreshActiveSection();
     selectedKicker.textContent="ENTRY / "+String(index+1).padStart(2,"0");
     selectedTitle.textContent=note.title;
     selectedDescription.textContent=note.description;
@@ -650,43 +691,40 @@ function toggleSection(panel,hint,index){
     window.setTimeout(()=>{
       if(!selectedNote.classList.contains("is-visible"))selectedNote.hidden=true;
     },480);
-    activeSection.textContent="—";
+    refreshActiveSection();
   }
 }
 
 const loader=document.querySelector("#limenLoader");
 const loaderWord=document.querySelector("#loaderWord");
 const words=[
-  "unreal",
-  "līmen",
-  "limen",
-  "liminalis",
-  "transitus",
-  "fīnis",
-  "threshold",
-  "intervāllum",
-  "ōrdō",
-  "spatium",
-  "intersitium",
-  "margō",
-  "praeter",
-  "aliēnus",
-  "suspēnsus",
-  "extra",
-  "quasi",
-  "nōnrealitas"
+  {text:"unreal",lang:"en"},
+  {text:"irreal",lang:"es"},
+  {text:"irréel",lang:"fr"},
+  {text:"unwirklich",lang:"de"},
+  {text:"irreale",lang:"it"},
+  {text:"onwerkelijk",lang:"nl"},
+  {text:"нереальный",lang:"ru"},
+  {text:"غير واقعي",lang:"ar",dir:"rtl"},
+  {text:"非現実的",lang:"ja"},
+  {text:"비현실적인",lang:"ko"},
+  {text:"不真实",lang:"zh"}
 ];
 const wait=milliseconds=>new Promise(resolve=>window.setTimeout(resolve,milliseconds));
 
 async function showLanguageSequence(){
-  // Every translation is shown in order, even when the images load quickly.
+  // Show the same idea in several languages, with a calm pause between each word.
   for(let i=1;i<words.length;i++){
-    await wait(340);
+    await wait(760);
     loaderWord.classList.add("is-changing");
-    await wait(190);
-    loaderWord.textContent=words[i];
+    await wait(680);
+    loaderWord.textContent=words[i].text;
+    loaderWord.lang=words[i].lang;
+    loaderWord.dir=words[i].dir||"auto";
     loaderWord.classList.remove("is-changing");
   }
+  // Let the final translation remain visible before the LIMEN.LOG title appears.
+  await wait(900);
 }
 
 async function waitForImage(image){
@@ -736,8 +774,10 @@ async function revealLimen(){
   loaderWord.classList.add("is-changing");
   await wait(190);
   loaderWord.textContent="limen.log";
+  loaderWord.lang="en";
+  loaderWord.dir="ltr";
   loaderWord.classList.remove("is-changing");
-  await wait(950);
+  await wait(1100);
 
   loader.classList.add("is-leaving");
   document.body.classList.remove("loading");
