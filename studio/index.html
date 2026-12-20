@@ -340,12 +340,17 @@ function selectElement(el){
 function deselect(){if(selected)selected.removeAttribute('data-limen-selected');selected=null;updateOverlay();renderLayers();refreshInspector();}
 function updateOverlay(){
   if(!selectionBox||!selectionOverlay)return;
-  if(!editing||!selected||selected===doc.body){selectionBox.style.display='none';return;}
+  if(!editing||!selected||selected===doc.body){
+    selectionBox.style.display='none';
+    selectionOverlay.querySelectorAll('[data-handle]').forEach(h=>h.style.display='none');
+    return;
+  }
   const r=selected.getBoundingClientRect();
   if(!r.width&&!r.height){selectionBox.style.display='none';return;}
   selectionBox.style.display='block';selectionBox.style.left=r.left+'px';selectionBox.style.top=r.top+'px';selectionBox.style.width=r.width+'px';selectionBox.style.height=r.height+'px';
   const handles=selectionOverlay.querySelectorAll('[data-handle]');
   handles.forEach(h=>{
+    h.style.display='block';
     const name=h.dataset.handle;let x=r.left,y=r.top;
     if(name.includes('e'))x=r.right-4;if(name.includes('w'))x=r.left-4;
     if(name.includes('s'))y=r.bottom-4;if(name.includes('n'))y=r.top-4;
@@ -439,7 +444,30 @@ bindField('radius',v=>selected.style.borderRadius=Math.max(0,Number(v)||0)+'px')
 bindField('fontSize',v=>selected.style.fontSize=Math.max(1,Number(v)||1)+'px');
 bindField('fontFamily',v=>selected.style.fontFamily=v);
 bindField('textAlign',v=>selected.style.textAlign=v);
-bindField('scrollFx',v=>{if(v)selected.dataset.scrollFx=v;else delete selected.dataset.scrollFx;installScrollMotion();});
+bindField('scrollFx',v=>{
+  const previous=selected.dataset.scrollFx;
+  if(previous==='fade'||previous==='rise'){
+    const base=selected.dataset.limenBaseOpacity;
+    if(base!==undefined&&base!=='')selected.style.opacity=base;else selected.style.removeProperty('opacity');
+    delete selected.dataset.limenBaseOpacity;
+  }
+  if(previous==='rise'||previous==='parallax'){
+    selected.style.removeProperty('--limen-scroll-y');
+    if(selected.dataset.limenX!==undefined||selected.dataset.limenY!==undefined)setElementOffset(selected,parseFloat(selected.dataset.limenX||'0'),parseFloat(selected.dataset.limenY||'0'));
+    else selected.style.removeProperty('translate');
+  }
+  if(previous==='tilt'){
+    if(selected.dataset.limenRotation!==undefined)selected.style.rotate=selected.dataset.limenRotation+'deg';
+    else selected.style.removeProperty('rotate');
+    selected.style.removeProperty('perspective');
+  }
+  if(previous==='zoom')selected.style.removeProperty('scale');
+  if(v){
+    if(v==='fade'||v==='rise')selected.dataset.limenBaseOpacity=selected.style.opacity||'';
+    selected.dataset.scrollFx=v;
+  }else delete selected.dataset.scrollFx;
+  installScrollMotion();
+});
 bindField('depth',v=>selected.dataset.scrollDepth=String(Number(v)||45),'input');
 $('textContent').addEventListener('focus',snapshot);
 $('textContent').addEventListener('change',()=>{if(selected&&selected.children.length===0)selected.textContent=$('textContent').value;renderLayers();});
@@ -511,6 +539,7 @@ $('gridToggle').onchange=()=>canvasScroll.classList.toggle('checker',$('gridTogg
 function setPreviewMode(on){
   editing=!on;frame.style.pointerEvents=on?'auto':'auto';
   if(selectionOverlay)selectionOverlay.style.display=on?'none':'block';
+  updateOverlay();
   $('previewMode').classList.toggle('active',on);$('previewMode').textContent=on?'Edit page':'Preview';
   say(on?'Preview mode · interact with the page':'Editing mode · select layers to edit');
 }
@@ -541,7 +570,8 @@ function installScrollMotion(){
       const depth=Math.max(10,Math.min(100,Number(el.dataset.scrollDepth)||45));
       if(el.dataset.scrollFx==='fade'){
         const opacity=Math.max(.08,Math.min(1,p*1.35));
-        el.style.opacity=String(opacity);
+        const base=el.dataset.limenBaseOpacity;
+        el.style.opacity=String((base===''||base===undefined?1:Number(base))*opacity);
       }else if(el.dataset.scrollFx==='rise'){
         const opacity=Math.max(.08,Math.min(1,p*1.35));
         el.style.opacity=String(opacity);
