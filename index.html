@@ -526,7 +526,8 @@ const sources=[1,2,3,4,5,6].map(n=>"https://buoya42.github.io/limen.log/images/l
 const bannerAsset=new Image();
 bannerAsset.decoding="async";
 bannerAsset.src="https://buoya42.github.io/limen.log/assets/banner.png";
-const gallery=document.querySelector("#gallery");\nconst activeSection=document.querySelector("#activeSection");\nconst selectedNote=document.querySelector("#selectedNote");\nconst selectedKicker=document.querySelector("#selectedKicker");\nconst selectedTitle=document.querySelector("#selectedTitle");\nconst selectedDescription=document.querySelector("#selectedDescription");\nconst selectedExtra=document.querySelector("#selectedExtra");
+const gallery=document.querySelector("#gallery");
+const activeSection=document.querySelector("#activeSection");\nconst selectedNote=document.querySelector("#selectedNote");\nconst selectedKicker=document.querySelector("#selectedKicker");\nconst selectedTitle=document.querySelector("#selectedTitle");\nconst selectedDescription=document.querySelector("#selectedDescription");\nconst selectedExtra=document.querySelector("#selectedExtra");
 
 // Temporary copy: replace these titles and descriptions with your own text later.
 const canHover=window.matchMedia("(hover:hover) and (pointer:fine)").matches;
@@ -577,7 +578,8 @@ sources.forEach((src,index)=>{
   gallery.append(panel);
 });
 
-function toggleSection(panel,hint,index){\n  const note=sections[index];\n  const wasOpen=panel.classList.contains("is-active");\n  gallery.querySelectorAll(".tile.is-active").forEach(other=>{other.classList.remove("is-active");other.setAttribute("aria-expanded","false");other.querySelector(".tile-hint").textContent=canHover?"Hover to explore":"Tap to explore"});\n  if(!wasOpen){panel.classList.add("is-active");panel.setAttribute("aria-expanded","true");hint.textContent="Click to close";activeSection.textContent=String(index+1).padStart(2,"0");selectedKicker.textContent="ENTRY / "+String(index+1).padStart(2,"0");selectedTitle.textContent=note.title;selectedDescription.textContent=note.description;selectedExtra.textContent=note.extra;selectedNote.hidden=false;requestAnimationFrame(()=>selectedNote.classList.add("is-visible"));}else{selectedNote.classList.remove("is-visible");window.setTimeout(()=>{if(!selectedNote.classList.contains("is-visible"))selectedNote.hidden=true},480);activeSection.textContent="—";}\n  return;
+function toggleSection(panel,hint,index){
+  const note=sections[index];
   const wasOpen=panel.classList.contains("is-active");
   gallery.querySelectorAll(".tile.is-active").forEach(other=>{
     other.classList.remove("is-active");
@@ -588,6 +590,17 @@ function toggleSection(panel,hint,index){\n  const note=sections[index];\n  cons
     panel.classList.add("is-active");
     panel.setAttribute("aria-expanded","true");
     hint.textContent="Click to close";
+    activeSection.textContent=String(index+1).padStart(2,"0");
+    selectedKicker.textContent="ENTRY / "+String(index+1).padStart(2,"0");
+    selectedTitle.textContent=note.title;
+    selectedDescription.textContent=note.description;
+    selectedExtra.textContent=note.extra||"";
+    selectedNote.hidden=false;
+    requestAnimationFrame(()=>selectedNote.classList.add("is-visible"));
+  }else{
+    selectedNote.classList.remove("is-visible");
+    window.setTimeout(()=>{if(!selectedNote.classList.contains("is-visible"))selectedNote.hidden=true},480);
+    activeSection.textContent="—";
   }
 }
 
