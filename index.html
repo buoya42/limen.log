@@ -128,27 +128,6 @@ body.loading{overflow:hidden}
   filter:blur(7px);
   transform:translateY(-5px);
 }
-.loader-brand{
-  display:grid;
-  place-items:center;
-  width:100%;
-  min-height:clamp(66px,10vw,104px);
-  margin-top:7px;
-  color:rgba(244,240,233,.91);
-  font:italic 400 clamp(2.15rem,6vw,3.8rem)/1.12 "EB Garamond",Georgia,serif;
-  letter-spacing:.045em;
-  white-space:nowrap;
-  opacity:0;
-  filter:blur(8px);
-  transform:translateY(13px);
-  transition:opacity 900ms cubic-bezier(.2,.7,.2,1),filter 900ms ease,transform 900ms cubic-bezier(.2,.7,.2,1);
-  will-change:opacity,filter,transform;
-}
-.limen-loader.brand-visible .loader-brand{
-  opacity:1;
-  filter:blur(0);
-  transform:translateY(0);
-}
 .loader-progress{
   position:relative;
   width:min(224px,54vw);
@@ -184,11 +163,10 @@ body.loading{overflow:hidden}
 }
 @media(max-width:520px){
   .loader-content{min-height:210px}
-  .loader-brand{letter-spacing:.055em}
   .loader-progress{margin-top:22px}
 }
 @media(prefers-reduced-motion:reduce){
-  .limen-loader,.loader-word,.loader-brand{transition:none!important}
+  .limen-loader,.loader-word{transition:none!important}
   .loader-progress span{animation:none!important;left:0;width:100%;background:rgba(244,240,233,.55)}
 }
 </style>
@@ -199,7 +177,6 @@ body.loading{overflow:hidden}
     <div class="loader-word-stage" aria-hidden="true">
       <span class="loader-word" id="loaderWord">unreal</span>
     </div>
-    <div class="loader-brand" id="loaderBrand" aria-hidden="true">LIMEN.LOG</div>
     <div class="loader-progress" aria-hidden="true"><span></span></div>
     <div class="loader-status">loading...</div>
   </div>
@@ -325,7 +302,8 @@ async function revealLimen(){
   await wordSequence;
   loaderWord.classList.add("is-changing");
   await wait(reducedMotion?30:560);
-  loader.classList.add("brand-visible");
+  loaderWord.textContent="limen.log";
+  loaderWord.classList.remove("is-changing");
   await wait(reducedMotion?80:1000);
   loader.classList.add("is-leaving");
   document.body.classList.remove("loading");
