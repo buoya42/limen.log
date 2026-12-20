@@ -3,22 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101116">
   <title>Image Gallery</title>
   <style>
-    :root {
-      --bg: #101116; --glass: rgba(255,255,255,.10);
-      --line: rgba(255,255,255,.18); --text: #f7f7fb;
-      --muted: rgba(247,247,251,.72); --radius: 24px;
-    }
+    :root { --line: rgba(255,255,255,.22); --radius: 22px; }
     * { box-sizing: border-box; }
     html, body { margin: 0; width: 100%; min-height: 100%; }
-    body {
-      padding: 0; color: var(--text); font: 16px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
-      background: transparent;
-    }
-    /* Standalone fallback: black. Embedded pages remain transparent so the host can show through. */
-    @supports not (background: transparent) { body { background: #000; } }
+    body { padding: 0; margin: 0; color: inherit; font: 16px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background: transparent; }
+    /* Parent background shows through when embedded; standalone uses black. */
+    html.standalone, html.standalone body { background: #000; }
     #gallery { width:100%; display:flex; gap:8px; height:min(68vh, 620px); min-height:280px; }
     .panel {
       position:relative; flex:1 1 0; min-width:0; overflow:hidden; border:1px solid rgba(255,255,255,.18);
@@ -30,10 +22,7 @@
     .panel:focus-visible { box-shadow:0 0 0 3px #a9d8ff; }
     .panel img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .7s; }
     .panel:hover img { transform:scale(1.035); }
-    .panel::after { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(0deg,rgba(0,0,0,.68),transparent 55%,rgba(0,0,0,.12)); pointer-events:none; }
-    .caption { position:absolute; z-index:2; right:12px; bottom:12px; }
-    .open { border:1px solid var(--line); background:rgba(255,255,255,.17); color:white; border-radius:50%; width:42px;height:42px; font-size:20px; backdrop-filter:blur(16px); cursor:pointer; }
-    .empty { width:100%; padding:20px; border:1px dashed rgba(255,255,255,.25); border-radius:var(--radius); color:var(--muted); }
+    .empty { width:100%; padding:20px; border:1px dashed var(--line); border-radius:var(--radius); color:inherit; }
     dialog { border:0; padding:0; background:transparent; max-width:95vw; max-height:94vh; }
     dialog::backdrop { background:rgba(0,0,0,.82); backdrop-filter:blur(10px); }
     .viewer { position:relative; display:grid; place-items:center; }
@@ -88,16 +77,17 @@
           panel.setAttribute("aria-label", `Expand image ${index + 1}`);
           const img = document.createElement("img");
           img.src = src; img.alt = `Gallery image ${index + 1}`; img.loading = index < 3 ? "eager" : "lazy";
-          const caption = document.createElement("div");
-          caption.className = "caption";
-          const open = document.createElement("button");
-          open.className = "open"; open.type = "button"; open.textContent = "⤢";
-          open.setAttribute("aria-label", "View image fullscreen");
-          open.addEventListener("click", event => { event.stopPropagation(); showImage(index); });
-          caption.append(open); panel.append(img, caption);
-          panel.addEventListener("click", () => select(index));
+          panel.append(img);
+          panel.addEventListener("click", () => {
+            if (activeIndex === index) showImage(index);
+            else select(index);
+          });
           panel.addEventListener("keydown", event => {
-            if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(index); }
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              if (activeIndex === index) showImage(index);
+              else select(index);
+            }
           });
           gallery.append(panel);
         });
@@ -106,16 +96,12 @@
         console.error(error);
       }
     }
-    function fileTitle(src) {
-      const name = decodeURIComponent(src.split("/").pop().replace(/\.[^.]+$/, ""));
-      return name.replace(/[-_]+/g, " ");
-    }
     function select(index) {
       activeIndex = index;
       [...gallery.children].forEach((panel, i) => panel.classList.toggle("active", i === index));
     }
     function showImage(index) {
-      activeIndex = index; largeImage.src = images[index]; largeImage.alt = fileTitle(images[index]);
+      activeIndex = index; largeImage.src = images[index]; largeImage.alt = "Gallery image " + (index + 1);
       if (!dialog.open) dialog.showModal();
     }
     function step(direction) { showImage((activeIndex + direction + images.length) % images.length); }
@@ -128,6 +114,7 @@
       if (event.key === "ArrowLeft") step(-1);
       if (event.key === "ArrowRight") step(1);
     });
+    try { if (window.self === window.top) document.documentElement.classList.add("standalone"); } catch (_) {}
     init();
   </script>
 </body>
