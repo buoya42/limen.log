@@ -26,10 +26,14 @@ footer{padding:0 0 30px;color:#ffffff80;font-size:.95rem;display:flex;justify-co
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 .limen-loader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#030201;color:#f4f0e9;transition:opacity 850ms cubic-bezier(.16,1,.3,1),visibility 850ms;opacity:1;visibility:visible}
 .limen-loader.done{opacity:0;visibility:hidden;pointer-events:none}
-.loader-inner{text-align:center;padding:24px;animation:loader-breathe 2.4s ease-in-out infinite}
-.loader-word{font:italic 400 clamp(1.5rem,4vw,2.4rem) "EB Garamond",Georgia,serif;letter-spacing:.03em;min-height:1.35em;opacity:.76;transition:opacity 260ms}
-.loader-word.swap{opacity:0}
-.loader-status{font:400 1rem "EB Garamond",Georgia,serif;letter-spacing:.14em;color:#f4f0e980;margin-top:10px;text-transform:lowercase}
+.loader-inner{text-align:center;padding:24px;animation:loader-breathe 4s ease-in-out infinite;position:relative;width:min(90vw,520px)}
+.loader-inner:before{content:"";position:absolute;inset:-55px -35px;border:1px solid #f4f0e912;border-radius:50%;background:radial-gradient(ellipse at center,#f4f0e908 0%,transparent 68%);pointer-events:none}
+.loader-word-wrap{min-height:3.4rem;display:grid;place-items:center;position:relative}
+.loader-word{font:italic 400 clamp(1.7rem,5vw,3rem) "EB Garamond",Georgia,serif;letter-spacing:.08em;min-height:1.35em;opacity:.9;transition:opacity 500ms,filter 500ms;filter:blur(0)}
+.loader-word.swap{opacity:0;filter:blur(5px)}
+.loader-status{font:400 .78rem "IM Fell English SC",Georgia,serif;letter-spacing:.28em;color:#f4f0e970;margin-top:8px;text-transform:uppercase}
+.loader-name{font:400 clamp(2.6rem,8vw,5.3rem)/1 "IM Fell English SC",Georgia,serif;letter-spacing:.08em;margin-top:26px;opacity:0;transform:translateY(16px);text-shadow:0 0 28px #f4f0e91c;transition:opacity 1100ms ease,transform 1100ms cubic-bezier(.16,1,.3,1)}
+
 .loader-name{font:400 clamp(2.6rem,8vw,5.3rem)/1 "IM Fell English SC",Georgia,serif;letter-spacing:.05em;margin-top:18px;opacity:0;transform:translateY(12px);transition:opacity 750ms ease,transform 750ms cubic-bezier(.16,1,.3,1)}
 .limen-loader.brand-show .loader-name{opacity:1;transform:translateY(0)}
 .loader-line{height:1px;width:min(180px,45vw);background:#f4f0e955;margin:20px auto 0;overflow:hidden}
@@ -42,7 +46,7 @@ body.loading{overflow:hidden}
 </head>
 <body class="loading">
 <div class="limen-loader" id="limenLoader" aria-label="Loading LIMEN.LOG">
-  <div class="loader-inner"><div class="loader-word" id="loaderWord">irreal</div><div class="loader-status" id="loaderStatus">loading...</div><div class="loader-name" id="loaderName">LIMEN.LOG</div><div class="loader-line"></div></div>
+  <div class="loader-inner"><div class="loader-word-wrap"><div class="loader-word" id="loaderWord">irreal</div></div><div class="loader-status" id="loaderStatus">loading...</div><div class="loader-name" id="loaderName">LIMEN.LOG</div><div class="loader-line"></div></div>
 </div>
 <main class="wrap">
 <header class="hero">
@@ -60,8 +64,8 @@ sources.forEach((src,i)=>{const a=document.createElement('button');a.className='
 function open(i){current=i;large.src=sources[i];large.alt='Liminal space '+(i+1);box.showModal()}function step(d){open((current+d+sources.length)%sources.length)}
 document.querySelector('#close').onclick=()=>box.close();document.querySelector('#prev').onclick=()=>step(-1);document.querySelector('#next').onclick=()=>step(1);box.addEventListener('click',e=>{if(e.target===box)box.close()});document.addEventListener('keydown',e=>{if(!box.open)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 const loader=document.querySelector('#limenLoader'),loaderWord=document.querySelector('#loaderWord');
-const unrealWords=['irreal','unreal','irréel','irreale','onwerkelijk','нереальний','нереальный','нереално','非现实','非現實','不真实','不现实','非現実','非現実的','غير واقعي','غير حقيقي','غير واقعی','gerçek dışı','gerçek olmayan','अवास्तविक','অবাস্তব','අবাস্তව','अवास्तव','irreal','irrealidade','irreal'];
-let wordIndex=0,wordTimer=setInterval(()=>{loaderWord.classList.add('swap');setTimeout(()=>{wordIndex=(wordIndex+1)%unrealWords.length;loaderWord.textContent=unrealWords[wordIndex];loaderWord.classList.remove('swap')},420)},1700);
+const unrealWords=['irreal','unreal','irréel','irreale','onwerkelijk','nerrealnyi (Russian)','nerrealnyi (Ukrainian)','nerreal (Belarusian)','fushigi (Japanese)','buhuan shixian (Chinese)','bihyeonsil (Korean)','ghayr waqi‘i (Arabic)','gerçek dışı (Turkish)','avastavik (Hindi)','obastob (Bengali)','ghair haqiqi (Persian)','irreal (Portuguese)','irreal (Romanian)','nerealno (Bulgarian)','ireal (Polish)','nerealno (Serbian)','irreal (Catalan)','irreal (Basque)'];
+let wordIndex=0,wordTimer=setInterval(()=>{loaderWord.classList.add('swap');setTimeout(()=>{wordIndex=(wordIndex+1)%unrealWords.length;loaderWord.textContent=unrealWords[wordIndex];loaderWord.classList.remove('swap')},500)},2400);
 const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
 async function revealLimen(){
   const imgs=[...document.querySelectorAll('.banner,#gallery img')];
