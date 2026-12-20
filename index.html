@@ -24,9 +24,26 @@ dialog{border:0;padding:0;background:#050403;max-width:96vw;max-height:95vh;bord
 footer{padding:0 0 30px;color:#ffffff80;font-size:.95rem;display:flex;justify-content:space-between;gap:1rem}footer a{color:inherit}
 @media(max-width:650px){.hero{min-height:0;padding-bottom:1rem}.banner{max-height:none}.intro{margin-top:-1rem;padding:0 4%}.gallery{height:65vh;gap:6px}.tile{border-radius:12px;clip-path:inset(0 round 12px)}.tile:hover,.tile:focus-visible{flex:4 1 0}footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+.limen-loader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#030201;color:#f4f0e9;transition:opacity 850ms cubic-bezier(.16,1,.3,1),visibility 850ms;opacity:1;visibility:visible}
+.limen-loader.done{opacity:0;visibility:hidden;pointer-events:none}
+.loader-inner{text-align:center;padding:24px;animation:loader-breathe 2.4s ease-in-out infinite}
+.loader-word{font:italic 400 clamp(1.5rem,4vw,2.4rem) "EB Garamond",Georgia,serif;letter-spacing:.03em;min-height:1.35em;opacity:.76;transition:opacity 260ms}
+.loader-word.swap{opacity:0}
+.loader-name{font:400 clamp(2.6rem,8vw,5.3rem)/1 "IM Fell English SC",Georgia,serif;letter-spacing:.05em;margin-top:18px;opacity:0;transform:translateY(12px);transition:opacity 750ms ease,transform 750ms cubic-bezier(.16,1,.3,1)}
+.limen-loader.brand-show .loader-name{opacity:1;transform:translateY(0)}
+.loader-line{height:1px;width:min(180px,45vw);background:#f4f0e955;margin:20px auto 0;overflow:hidden}
+.loader-line:after{content:"";display:block;width:40%;height:100%;background:#f4f0e9;animation:loader-progress 1.4s ease-in-out infinite}
+@keyframes loader-progress{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
+@keyframes loader-breathe{0%,100%{opacity:.82}50%{opacity:1}}
+body.loading{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.limen-loader,.loader-word,.loader-name{transition:none}.loader-inner{animation:none}.loader-line:after{animation:none;width:100%}}
 </style>
 </head>
-<body><main class="wrap">
+<body class="loading">
+<div class="limen-loader" id="limenLoader" aria-label="Loading LIMEN.LOG">
+  <div class="loader-inner"><div class="loader-word" id="loaderWord">irreal</div><div class="loader-name" id="loaderName">LIMEN.LOG</div><div class="loader-line"></div></div>
+</div>
+<main class="wrap">
 <header class="hero">
 <img class="banner" src="https://buoya42.github.io/limen.log/assets/banner.png" alt="LIMEN.LOG atmospheric banner" fetchpriority="high">
 <div class="intro"><h1>LIMEN.LOG</h1><div class="definition"><div class="word"><em>liminal</em> <span>/ˈlɪm.ɪ.nəl/</span></div><p>From Latin <i>līmen</i> (“threshold”), an eerie, endless transitional space suspended just outside normal reality.</p></div></div>
@@ -41,5 +58,21 @@ const gallery=document.querySelector('#gallery'),box=document.querySelector('#li
 sources.forEach((src,i)=>{const a=document.createElement('button');a.className='tile';a.type='button';a.setAttribute('aria-label','View image '+(i+1));const im=document.createElement('img');im.src=src;im.alt='Liminal space '+(i+1);im.loading=i<3?'eager':'lazy';im.decoding='async';if(i===0)im.fetchPriority='high';a.append(im);a.addEventListener('click',()=>open(i));gallery.append(a)});
 function open(i){current=i;large.src=sources[i];large.alt='Liminal space '+(i+1);box.showModal()}function step(d){open((current+d+sources.length)%sources.length)}
 document.querySelector('#close').onclick=()=>box.close();document.querySelector('#prev').onclick=()=>step(-1);document.querySelector('#next').onclick=()=>step(1);box.addEventListener('click',e=>{if(e.target===box)box.close()});document.addEventListener('keydown',e=>{if(!box.open)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+const loader=document.querySelector('#limenLoader'),loaderWord=document.querySelector('#loaderWord');
+const unrealWords=['irreal','unreal','irréel','irreale','onwerkelijk','非现实','非現實','不真实','irreal'];
+let wordIndex=0,wordTimer=setInterval(()=>{loaderWord.classList.add('swap');setTimeout(()=>{wordIndex=(wordIndex+1)%unrealWords.length;loaderWord.textContent=unrealWords[wordIndex];loaderWord.classList.remove('swap')},260)},520);
+const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
+async function revealLimen(){
+  const imgs=[...document.querySelectorAll('.banner,#gallery img')];
+  imgs.forEach(img=>{if(img.loading==='lazy')img.loading='eager';});
+  const imageWait=Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});})));
+  await Promise.race([Promise.all([imageWait,document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve(),wait(2100)]),wait(9000)]);
+  clearInterval(wordTimer);loaderWord.classList.add('swap');
+  setTimeout(()=>{loaderWord.textContent='';loader.classList.add('brand-show');},260);
+  await wait(950);
+  loader.classList.add('done');document.body.classList.remove('loading');
+  setTimeout(()=>loader.remove(),1000);
+}
+window.addEventListener('load',revealLimen,{once:true});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
