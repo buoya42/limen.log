@@ -1,5 +1,6 @@
-const CACHE_NAME = "limen-gallery-v1";
+const CACHE_NAME = "limen-gallery-v2";
 const IMAGE_PATHS = [
+  "/limen.log/assets/banner.png",
   "/limen.log/images/limen.log%20(1).png",
   "/limen.log/images/limen.log%20(2).png",
   "/limen.log/images/limen.log%20(3).png",
