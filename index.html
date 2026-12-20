@@ -27,6 +27,7 @@ window.addEventListener("pageshow", resetPageScroll);
 *{box-sizing:border-box}
 html{background:var(--bg);scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"EB Garamond",Georgia,serif}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.52'/%3E%3C/svg%3E");background-size:180px 180px;mix-blend-mode:soft-light}
 body::after{
   content:"";
   position:fixed;
@@ -39,9 +40,14 @@ body::after{
   animation:grain-drift .32s steps(2) infinite;
 }
 @keyframes grain-drift{0%{transform:translate(0,0)}50%{transform:translate(-1%,1%)}100%{transform:translate(1%,-1%)}}
-@media(max-width:900px){body::after{opacity:.027}}
+@media(max-width:900px){body::after{opacity:.027}body::before{opacity:.04}.ambient-specimen{display:none}}
 @media(prefers-reduced-motion:reduce){body::after{animation:none}}
 .wrap{position:relative;z-index:1;width:min(1120px,92vw);margin:auto}
+.ambient-specimen{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 700ms ease;mix-blend-mode:multiply}
+.ambient-specimen.is-active{opacity:1}
+.ambient-liquid{position:absolute;left:var(--liquid-x,50vw);top:var(--liquid-y,50vh);width:clamp(230px,34vw,470px);height:clamp(190px,29vw,390px);transform:translate(-50%,-50%);border-radius:58% 42% 65% 35% / 43% 57% 38% 62%;background:radial-gradient(ellipse at 38% 42%,rgba(122,103,82,.13),rgba(83,68,53,.085) 37%,rgba(35,29,23,.055) 60%,transparent 76%);animation:liquid-morph 8s ease-in-out infinite alternate;will-change:transform,border-radius}
+.ambient-liquid::after{content:"";position:absolute;inset:0;border-radius:inherit;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");background-size:140px 140px;opacity:.22;mix-blend-mode:soft-light}
+@keyframes liquid-morph{0%{border-radius:58% 42% 65% 35% / 43% 57% 38% 62%;transform:translate(-50%,-50%) rotate(-12deg) scale(.92)}50%{border-radius:38% 62% 44% 56% / 60% 36% 64% 40%;transform:translate(-50%,-50%) rotate(9deg) scale(1.08)}100%{border-radius:67% 33% 39% 61% / 37% 66% 34% 63%;transform:translate(-50%,-50%) rotate(22deg) scale(.98)}}
 .hero{
   position:relative;
   isolation:isolate;
@@ -556,7 +562,7 @@ body.loading{overflow:hidden}
   .loader-progress{margin-top:22px}
 }
 @media(prefers-reduced-motion:reduce){
-  .limen-loader,.loader-word,.hero-grain{transition:none!important}
+  .limen-loader,.loader-word,.ambient-specimen,.ambient-liquid{transition:none!important;animation:none!important}
   .loader-progress span{animation:none!important;left:0;width:100%;background:rgba(244,240,233,.55)}
 }
 </style>
@@ -573,6 +579,7 @@ body.loading{overflow:hidden}
 </div>
 <noscript><style>.limen-loader{display:none!important}body.loading{overflow:auto!important}</style></noscript>
 
+<div class="ambient-specimen" id="ambientSpecimen" aria-hidden="true"><div class="ambient-liquid"></div></div>
 <main class="wrap">
 <header class="hero">
 <div class="hero-grain" aria-hidden="true"></div>
@@ -776,24 +783,19 @@ if("IntersectionObserver"in window && !window.matchMedia("(prefers-reduced-motio
   revealElements.forEach(element=>revealObserver.observe(element));
 }
 
-// Keep the ambient light over the CSS banner itself, not behind the page.
+// Subtle grainy liquid texture follows the cursor across the entire page.
 if(window.matchMedia("(hover:hover) and (pointer:fine)").matches){
-  const hero=document.querySelector(".hero");
-  let pointerFrame=false,lastPointer=null;
-  hero.addEventListener("pointerenter",()=>hero.classList.add("has-pointer"));
-  hero.addEventListener("pointerleave",()=>hero.classList.remove("has-pointer"));
-  hero.addEventListener("pointermove",event=>{
-    lastPointer=event;
-    if(!pointerFrame){
-      pointerFrame=true;
-      requestAnimationFrame(()=>{
-        const bounds=hero.getBoundingClientRect();
-        hero.style.setProperty("--hero-pointer-x",(lastPointer.clientX-bounds.left)+"px");
-        hero.style.setProperty("--hero-pointer-y",(lastPointer.clientY-bounds.top)+"px");
-        pointerFrame=false;
-      });
-    }
+  const specimen=document.querySelector("#ambientSpecimen");
+  let queued=false,point=null;
+  document.addEventListener("pointermove",event=>{
+    point=event;specimen.classList.add("is-active");
+    if(!queued){queued=true;requestAnimationFrame(()=>{
+      specimen.style.setProperty("--liquid-x",point.clientX+"px");
+      specimen.style.setProperty("--liquid-y",point.clientY+"px");
+      queued=false;
+    });}
   },{passive:true});
+  document.addEventListener("pointerleave",()=>specimen.classList.remove("is-active"));
 }
 
 const loader=document.querySelector("#limenLoader");
