@@ -72,33 +72,6 @@ body::after{
   background-position:center top;
   background-size:100% 100%,100% 100%,100% 100%,contain;
 }
-.hero::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:0;
-  pointer-events:none;
-  opacity:0;
-  background:radial-gradient(390px circle at var(--hero-pointer-x,50%) var(--hero-pointer-y,38%),rgba(218,190,157,.19),rgba(174,142,107,.075) 34%,transparent 72%);
-  mix-blend-mode:screen;
-  transition:opacity 420ms ease;
-}
-.hero.has-pointer::after{opacity:1}
-.hero-grain{
-  position:absolute;
-  inset:0;
-  z-index:1;
-  pointer-events:none;
-  opacity:0;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E");
-  background-size:180px 180px;
-  background-repeat:repeat;
-  mix-blend-mode:soft-light;
-  -webkit-mask-image:radial-gradient(390px circle at var(--hero-pointer-x,50%) var(--hero-pointer-y,38%),#000 0%,#000 32%,transparent 72%);
-  mask-image:radial-gradient(390px circle at var(--hero-pointer-x,50%) var(--hero-pointer-y,38%),#000 0%,#000 32%,transparent 72%);
-  transition:opacity 420ms ease;
-}
-.hero.has-pointer .hero-grain{opacity:.42}
 .intro{
   position:relative;
   z-index:2;
@@ -582,7 +555,6 @@ body.loading{overflow:hidden}
 <div class="ambient-specimen" id="ambientSpecimen" aria-hidden="true"><div class="ambient-liquid"></div></div>
 <main class="wrap">
 <header class="hero">
-<div class="hero-grain" aria-hidden="true"></div>
 <div class="intro"><h1>LIMEN.LOG</h1><div class="definition"><div class="word"><em>liminal</em> <span>/ˈlɪm.ɪ.nəl/</span></div><p>From Latin <i>līmen</i> (“threshold”), an eerie, endless transitional space suspended just outside normal reality.</p></div></div>
 </header>
 <section class="gallery-area" aria-label="About us">
