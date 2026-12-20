@@ -539,6 +539,23 @@ body.loading{overflow:hidden}
   .limen-loader,.loader-word{transition:none!important}
   .loader-progress span{animation:none!important;left:0;width:100%;background:rgba(244,240,233,.55)}
 }
+
+/* A quiet, custom-feeling page scrollbar that stays native and accessible. */
+html{
+  scrollbar-width:thin;
+  scrollbar-color:rgba(190,174,151,.34) #090705;
+  scrollbar-gutter:stable;
+}
+html::-webkit-scrollbar{width:7px;height:7px}
+html::-webkit-scrollbar-track{background:#090705}
+html::-webkit-scrollbar-thumb{
+  background:rgba(190,174,151,.28);
+  border:2px solid #090705;
+  border-radius:999px;
+}
+html::-webkit-scrollbar-thumb:hover{background:rgba(220,205,183,.52)}
+html::-webkit-scrollbar-corner{background:#090705}
+
 </style>
 </head>
 <body class="loading">
