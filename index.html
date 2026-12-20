@@ -66,22 +66,105 @@ h1{font:400 clamp(3rem,8vw,6rem)/.95 "IM Fell English SC",Georgia,serif;margin:0
 .definition p{margin:0}
 .gallery-area{padding:1rem 0 5rem}
 .gallery{display:flex;gap:10px;height:min(70vh,680px);min-height:300px}
-.tile{display:block;flex:1 1 0;min-width:0;min-height:0;padding:0;appearance:none;-webkit-appearance:none;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#100e0b;cursor:pointer;line-height:0;transition:flex 850ms cubic-bezier(.16,1,.3,1),border-color 500ms ease,filter 650ms ease;will-change:flex;isolation:isolate;clip-path:inset(0 round 18px)}
-.tile img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;border-radius:inherit;filter:brightness(.88);transform:scale(1.045);transition:filter 900ms cubic-bezier(.16,1,.3,1),transform 1200ms cubic-bezier(.16,1,.3,1);backface-visibility:hidden}
-.tile:focus-visible{border-color:#ffffff80;outline:2px solid rgba(244,240,233,.55);outline-offset:3px}
+.tile{
+  display:block;
+  flex:1 1 0;
+  min-width:0;
+  min-height:0;
+  padding:0;
+  appearance:none;
+  -webkit-appearance:none;
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:#100e0b;
+  color:var(--ink);
+  cursor:pointer;
+  line-height:normal;
+  text-align:left;
+  isolation:isolate;
+  clip-path:inset(0 round 18px);
+  transition:flex 850ms cubic-bezier(.16,1,.3,1),border-color 500ms ease,filter 650ms ease,transform 650ms cubic-bezier(.16,1,.3,1);
+  will-change:flex;
+  touch-action:manipulation;
+}
+.tile img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:cover;
+  object-position:center;
+  border-radius:inherit;
+  filter:brightness(.82);
+  transform:scale(1.045);
+  transition:filter 900ms cubic-bezier(.16,1,.3,1),transform 1200ms cubic-bezier(.16,1,.3,1);
+  backface-visibility:hidden;
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-drag:none;
+}
+.tile::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(to top,rgba(4,3,2,.94) 0%,rgba(4,3,2,.72) 27%,rgba(4,3,2,.12) 68%,transparent 100%);
+  opacity:.22;
+  transition:opacity 750ms ease;
+}
+.tile-info{
+  position:absolute;
+  z-index:2;
+  left:clamp(16px,2.2vw,30px);
+  right:clamp(16px,2.2vw,30px);
+  bottom:clamp(18px,3vw,34px);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:clamp(6px,.8vw,11px);
+  max-width:32rem;
+  opacity:0;
+  transform:translateY(18px);
+  transition:opacity 650ms ease,transform 750ms cubic-bezier(.16,1,.3,1);
+  pointer-events:none;
+}
+.tile-kicker{
+  color:rgba(244,240,233,.68);
+  font:400 .68rem/1.2 "IM Fell English SC",Georgia,serif;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+}
+.tile-title{
+  color:#f4f0e9;
+  font:italic 400 clamp(1.6rem,3.2vw,2.8rem)/1.02 "EB Garamond",Georgia,serif;
+  letter-spacing:.015em;
+  text-wrap:balance;
+}
+.tile-description{
+  color:rgba(244,240,233,.78);
+  font:400 clamp(.98rem,1.3vw,1.15rem)/1.35 "EB Garamond",Georgia,serif;
+  max-width:32ch;
+}
+.tile-hint{
+  margin-top:5px;
+  color:rgba(244,240,233,.47);
+  font:400 .62rem/1.2 "IM Fell English SC",Georgia,serif;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+.tile:focus-visible{border-color:#ffffffa0;outline:2px solid rgba(244,240,233,.55);outline-offset:3px}
+.tile.is-active::after{opacity:1}
+.tile.is-active .tile-info{opacity:1;transform:translateY(0)}
 @media(hover:hover) and (pointer:fine){
   .tile:hover{flex:5 1 0;border-color:#ffffff80;outline:none}
-  .tile:hover img,.tile:focus-visible img{filter:brightness(1);transform:scale(1.065)}
+  .tile:hover img,.tile:focus-visible img{filter:brightness(.96);transform:scale(1.065)}
+  .tile:hover::after,.tile:focus-visible::after{opacity:1}
+  .tile:hover .tile-info,.tile:focus-visible .tile-info{opacity:1;transform:translateY(0)}
 }
-dialog{border:0;padding:0;background:#050403;max-width:96vw;max-height:95vh;max-height:95svh;border-radius:12px;margin:auto;overscroll-behavior:contain}
-dialog::backdrop{background:#000e;backdrop-filter:blur(8px)}
-.viewer{position:relative}
-.viewer img{display:block;max-width:92vw;max-height:88vh;object-fit:contain}
-.viewer button{position:absolute;display:grid;place-items:center;background:#111b;color:white;border:1px solid #ffffff44;border-radius:50%;width:46px;height:46px;min-width:44px;min-height:44px;padding:0;font-size:26px;cursor:pointer;touch-action:manipulation;backdrop-filter:blur(12px)}
-#close{right:12px;top:12px}
-.nav{top:50%;transform:translateY(-50%)}
-#prev{left:12px}
-#next{right:12px}
 footer{padding:0 0 30px;color:#ffffff80;font-size:.95rem;display:flex;justify-content:space-between;gap:1rem}
 footer a{color:inherit}
 /* Tablet layout: turn the desktop accordion into a clean image grid. */
@@ -107,6 +190,11 @@ footer a{color:inherit}
     border-radius:16px;
     clip-path:inset(0 round 16px);
   }
+  .tile-info{left:16px;right:16px;bottom:19px;gap:7px}
+  .tile-kicker{font-size:.62rem}
+  .tile-title{font-size:clamp(1.45rem,3.1vw,2rem)}
+  .tile-description{font-size:1rem}
+  .tile-hint{font-size:.58rem}
   .tile:active img{transform:scale(1.025)}
 }
 
@@ -133,17 +221,11 @@ footer a{color:inherit}
   .gallery-area{padding:1rem 0 2.6rem}
   .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .tile{aspect-ratio:4/5;border-radius:13px;clip-path:inset(0 round 13px)}
-  .viewer img{
-    max-width:calc(100vw - 20px);
-    max-height:80vh;
-    max-height:80svh;
-    width:auto;
-    height:auto;
-  }
-  .viewer button{width:44px;height:44px;font-size:24px}
-  #close{right:8px;top:8px}
-  #prev{left:8px}
-  #next{right:8px}
+  .tile-info{left:13px;right:13px;bottom:15px;gap:6px}
+  .tile-kicker{font-size:.56rem;letter-spacing:.17em}
+  .tile-title{font-size:clamp(1.25rem,6vw,1.8rem)}
+  .tile-description{font-size:clamp(.88rem,3.5vw,1rem);line-height:1.28}
+  .tile-hint{font-size:.52rem;margin-top:3px}
   footer{flex-direction:column;gap:.45rem;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 }
 
@@ -152,6 +234,11 @@ footer a{color:inherit}
   .wrap{width:calc(100% - 24px)}
   .gallery{gap:7px}
   .tile{border-radius:11px;clip-path:inset(0 round 11px)}
+  .tile-info{left:10px;right:10px;bottom:12px;gap:5px}
+  .tile-kicker{font-size:.5rem;letter-spacing:.13em}
+  .tile-title{font-size:1.15rem}
+  .tile-description{font-size:.82rem;line-height:1.22}
+  .tile-hint{font-size:.48rem;letter-spacing:.12em}
   .intro{margin-top:-.45rem}
   h1{font-size:clamp(2.45rem,12vw,2.9rem)}
   .viewer button{width:42px;height:42px;min-width:42px;min-height:42px}
@@ -301,50 +388,77 @@ body.loading{overflow:hidden}
 <section class="gallery-area" aria-label="Liminal image gallery"><div class="gallery" id="gallery"></div></section>
 <footer><span>Somewhere between here and elsewhere.</span></footer>
 </main>
-<dialog id="lightbox"><div class="viewer"><img id="large" alt=""><button id="close" aria-label="Close">×</button><button id="prev" class="nav" aria-label="Previous">‹</button><button id="next" class="nav" aria-label="Next">›</button></div></dialog>
 <script>
 const sources=[1,2,3,4,5,6].map(n=>"https://buoya42.github.io/limen.log/images/limen.log%20("+n+").png");
 const bannerAsset=new Image();
 bannerAsset.decoding="async";
 bannerAsset.src="https://buoya42.github.io/limen.log/assets/banner.png";
 const gallery=document.querySelector("#gallery");
-const box=document.querySelector("#lightbox");
-const large=document.querySelector("#large");
-let current=0;
 
-sources.forEach((src,i)=>{
+// Temporary copy: replace these titles and descriptions with your own text later.
+const sections=sources.map((src,index)=>({
+  kicker:String(index+1).padStart(2,"0")+" / ABOUT",
+  title:"Your title goes here",
+  description:"Your text about this part of your purpose will appear here."
+}));
+
+sources.forEach((src,index)=>{
+  const section=sections[index];
   const panel=document.createElement("button");
   panel.className="tile";
   panel.type="button";
-  panel.setAttribute("aria-label","View image "+(i+1));
+  panel.setAttribute("aria-expanded","false");
+  panel.setAttribute("aria-label","Reveal details for section "+(index+1));
+
   const image=document.createElement("img");
   image.src=src;
-  image.alt="Liminal space "+(i+1);
-  image.loading=i<3?"eager":"lazy";
+  image.alt="";
+  image.loading=index<3?"eager":"lazy";
   image.decoding="async";
-  if(i===0)image.fetchPriority="high";
-  panel.append(image);
-  panel.addEventListener("click",()=>openImage(i));
+  image.draggable=false;
+  if(index===0)image.fetchPriority="high";
+
+  const info=document.createElement("span");
+  info.className="tile-info";
+  info.setAttribute("aria-hidden","true");
+
+  const kicker=document.createElement("span");
+  kicker.className="tile-kicker";
+  kicker.textContent=section.kicker;
+
+  const title=document.createElement("span");
+  title.className="tile-title";
+  title.textContent=section.title;
+
+  const description=document.createElement("span");
+  description.className="tile-description";
+  description.textContent=section.description;
+
+  const hint=document.createElement("span");
+  hint.className="tile-hint";
+  hint.textContent="Tap to explore";
+
+  info.append(kicker,title,description,hint);
+  panel.append(image,info);
+  panel.addEventListener("click",()=>toggleSection(panel,hint,index));
   gallery.append(panel);
 });
 
-function openImage(index){
-  current=index;
-  large.src=sources[index];
-  large.alt="Liminal space "+(index+1);
-  box.showModal();
+function toggleSection(panel,hint,index){
+  const wasOpen=panel.classList.contains("is-active");
+  gallery.querySelectorAll(".tile.is-active").forEach(other=>{
+    other.classList.remove("is-active");
+    other.setAttribute("aria-expanded","false");
+    other.querySelector(".tile-info").setAttribute("aria-hidden","true");
+    other.querySelector(".tile-hint").textContent="Tap to explore";
+  });
+  if(!wasOpen){
+    panel.classList.add("is-active");
+    panel.setAttribute("aria-expanded","true");
+    panel.querySelector(".tile-info").setAttribute("aria-hidden","false");
+    hint.textContent="Tap to close";
+  }
 }
-function stepImage(direction){openImage((current+direction+sources.length)%sources.length)}
-
-document.querySelector("#close").onclick=()=>box.close();
-document.querySelector("#prev").onclick=()=>stepImage(-1);
-document.querySelector("#next").onclick=()=>stepImage(1);
-box.addEventListener("click",event=>{if(event.target===box)box.close()});
-document.addEventListener("keydown",event=>{
-  if(!box.open)return;
-  if(event.key==="ArrowLeft")stepImage(-1);
-  if(event.key==="ArrowRight")stepImage(1);
-});
 
 const loader=document.querySelector("#limenLoader");
 const loaderWord=document.querySelector("#loaderWord");
