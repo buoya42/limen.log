@@ -27,16 +27,6 @@ window.addEventListener("pageshow", resetPageScroll);
 *{box-sizing:border-box}
 html{background:var(--bg);scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"EB Garamond",Georgia,serif}
-body::before{
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:0;
-  pointer-events:none;
-  opacity:0;
-  background:radial-gradient(360px circle at var(--pointer-x,50%) var(--pointer-y,35%),rgba(197,171,139,.095),transparent 72%);
-  transition:opacity 600ms ease;
-}
 body::after{
   content:"";
   position:fixed;
@@ -49,8 +39,7 @@ body::after{
   animation:grain-drift .32s steps(2) infinite;
 }
 @keyframes grain-drift{0%{transform:translate(0,0)}50%{transform:translate(-1%,1%)}100%{transform:translate(1%,-1%)}}
-@media(hover:hover) and (pointer:fine){body::before{opacity:1}}
-@media(max-width:900px){body::before{display:none}body::after{opacity:.018}}
+@media(max-width:900px){body::after{opacity:.018}}
 @media(prefers-reduced-motion:reduce){body::after{animation:none}}
 .wrap{position:relative;z-index:1;width:min(1120px,92vw);margin:auto}
 .hero{
@@ -77,6 +66,18 @@ body::after{
   background-position:center top;
   background-size:100% 100%,100% 100%,100% 100%,contain;
 }
+.hero::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(390px circle at var(--hero-pointer-x,50%) var(--hero-pointer-y,38%),rgba(218,190,157,.19),rgba(174,142,107,.075) 34%,transparent 72%);
+  mix-blend-mode:screen;
+  transition:opacity 420ms ease;
+}
+.hero.has-pointer::after{opacity:1}
 .intro{
   position:relative;
   z-index:1;
@@ -235,20 +236,6 @@ footer a{color:inherit}
 }
 .section-readout #activeSection{color:var(--ink);font-size:1.08rem}
 .readout-divider{opacity:.38}
-.gallery-progress{
-  height:1px;
-  width:100%;
-  margin:0 0 18px;
-  overflow:hidden;
-  background:rgba(244,240,233,.1);
-}
-.gallery-progress span{
-  display:block;
-  width:0;
-  height:100%;
-  background:rgba(244,240,233,.72);
-  transition:width 650ms cubic-bezier(.16,1,.3,1);
-}
 .selected-note{
   display:grid;
   grid-template-columns:minmax(120px,.32fr) minmax(0,1fr);
@@ -356,7 +343,6 @@ footer a{color:inherit}
 }
 @media(prefers-reduced-motion:reduce){
   .motion-ready .reveal-on-scroll{opacity:1;transform:none;transition:none}
-  .selected-note,.gallery-progress span{transition:none}
 }
 /* Tablet layout: turn the desktop accordion into a clean image grid. */
 @media(max-width:900px){
@@ -586,7 +572,6 @@ body.loading{overflow:hidden}
       <span id="activeSection">—</span><span class="readout-divider">/</span><span>06</span>
     </div>
   </div>
-  <div class="gallery-progress" aria-hidden="true"><span id="galleryProgress"></span></div>
   <div class="gallery" id="gallery"></div>
   <section class="selected-note" id="selectedNote" aria-live="polite" hidden>
     <div class="selected-note-side">
@@ -634,7 +619,6 @@ const sections=sources.map((src,index)=>({
   extra:"A longer introduction to this section can go here when you are ready to share it."
 }));
 const activeSection=document.querySelector("#activeSection");
-const galleryProgress=document.querySelector("#galleryProgress");
 const selectedNote=document.querySelector("#selectedNote");
 const selectedKicker=document.querySelector("#selectedKicker");
 const selectedTitle=document.querySelector("#selectedTitle");
@@ -644,7 +628,6 @@ let noteHideTimer=null;
 
 function updateSectionReadout(index){
   activeSection.textContent=index===null?"—":String(index+1).padStart(2,"0");
-  galleryProgress.style.width=index===null?"0%":(((index+1)/sections.length)*100)+"%";
 }
 function showSelectedNote(index){
   window.clearTimeout(noteHideTimer);
@@ -777,16 +760,20 @@ if("IntersectionObserver"in window && !window.matchMedia("(prefers-reduced-motio
   revealElements.forEach(element=>revealObserver.observe(element));
 }
 
-// A restrained cursor light, only on devices with a real fine pointer.
+// Keep the ambient light over the CSS banner itself, not behind the page.
 if(window.matchMedia("(hover:hover) and (pointer:fine)").matches){
+  const hero=document.querySelector(".hero");
   let pointerFrame=false,lastPointer=null;
-  document.addEventListener("pointermove",event=>{
+  hero.addEventListener("pointerenter",()=>hero.classList.add("has-pointer"));
+  hero.addEventListener("pointerleave",()=>hero.classList.remove("has-pointer"));
+  hero.addEventListener("pointermove",event=>{
     lastPointer=event;
     if(!pointerFrame){
       pointerFrame=true;
       requestAnimationFrame(()=>{
-        document.documentElement.style.setProperty("--pointer-x",lastPointer.clientX+"px");
-        document.documentElement.style.setProperty("--pointer-y",lastPointer.clientY+"px");
+        const bounds=hero.getBoundingClientRect();
+        hero.style.setProperty("--hero-pointer-x",(lastPointer.clientX-bounds.left)+"px");
+        hero.style.setProperty("--hero-pointer-y",(lastPointer.clientY-bounds.top)+"px");
         pointerFrame=false;
       });
     }
