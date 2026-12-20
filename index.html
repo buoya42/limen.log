@@ -87,13 +87,6 @@ body.loading{overflow:hidden}
   transition:opacity 1050ms cubic-bezier(.22,.7,.18,1),visibility 1050ms;
   isolation:isolate;
 }
-.limen-loader::before{
-  content:"";
-  position:absolute;
-  inset:clamp(12px,2.5vw,30px);
-  border:1px solid rgba(244,240,233,.075);
-  pointer-events:none;
-}
 .limen-loader::after{
   content:"";
   position:absolute;
