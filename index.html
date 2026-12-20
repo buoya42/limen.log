@@ -391,6 +391,45 @@ footer a{color:inherit}
   .motion-ready .reveal-on-scroll{opacity:1;transform:none;transition:none}
 }
 
+
+/* Give the page more room: a calmer, airier editorial rhythm after the loader. */
+main.wrap{width:min(1160px,90vw)}
+.hero{padding-bottom:clamp(3rem,7vw,6.5rem)}
+.hero::before{height:min(560px,calc(min(90vw,1160px)*.5625))}
+.intro{margin-top:-2rem;padding:0 7%}
+.definition{max-width:510px;line-height:1.55}
+.definition p{line-height:1.55}
+.gallery-area{padding:clamp(2rem,4vw,3.8rem) 0 clamp(6rem,10vw,9rem)}
+.gallery-heading{margin:0 5px clamp(26px,4vw,46px)}
+.gallery{gap:clamp(12px,1.5vw,19px);height:min(72vh,720px)}
+.tile-info{gap:clamp(9px,1vw,14px);bottom:clamp(24px,4vw,42px)}
+.selected-note{margin-top:clamp(48px,7vw,82px);padding:clamp(42px,6vw,72px) clamp(28px,5vw,58px);gap:clamp(38px,7vw,105px)}
+.manifesto{margin:clamp(100px,15vw,180px) 0 clamp(100px,15vw,180px);padding-top:20px}
+.manifesto-content{gap:clamp(55px,10vw,150px);padding-top:clamp(65px,9vw,115px)}
+.site-footer{padding:36px 0 calc(58px + env(safe-area-inset-bottom))}
+@media(max-width:900px){
+  main.wrap{width:92vw}
+  .hero{padding-bottom:3rem}
+  .intro{padding:0 4%}
+  .gallery-area{padding:2rem 0 5rem}
+  .gallery{gap:clamp(12px,2vw,18px)}
+  .manifesto{margin:90px 0 100px}
+  .manifesto-content{padding-top:65px}
+}
+@media(max-width:600px){
+  main.wrap{width:calc(100% - 36px)}
+  .hero{padding-bottom:1.8rem}
+  .hero::before{height:clamp(190px,60vw,290px)}
+  .intro{margin-top:-.6rem;padding:0 2px}
+  .definition{line-height:1.48}
+  .gallery-area{padding:1.7rem 0 3.8rem}
+  .gallery-heading{margin:0 1px 20px}
+  .gallery{gap:11px}
+  .selected-note{margin-top:32px;padding:32px 20px}
+  .manifesto{margin:78px 0 88px;padding-top:16px}
+  .manifesto-content{padding-top:50px}
+  .site-footer{padding:30px 0 calc(42px + env(safe-area-inset-bottom))}
+}
 /* LIMEN.LOG opening sequence — a single centered composition. */
 body.loading{overflow:hidden}
 .limen-loader{
@@ -451,7 +490,7 @@ body.loading{overflow:hidden}
   opacity:1;
   filter:blur(0);
   transform:translateY(0);
-  transition:opacity 190ms cubic-bezier(.2,.7,.2,1),filter 220ms ease,transform 220ms cubic-bezier(.2,.7,.2,1);
+  transition:opacity 680ms cubic-bezier(.2,.7,.2,1),filter 780ms ease,transform 780ms cubic-bezier(.2,.7,.2,1);
   will-change:opacity,filter,transform;
 }
 .loader-word.is-changing{
@@ -619,23 +658,23 @@ const loader=document.querySelector("#limenLoader");
 const loaderWord=document.querySelector("#loaderWord");
 const words=[
   "unreal",
-  "irreal",
-  "irréel",
-  "irreale",
-  "unwirklich",
-  "onwerkelijk",
-  "nierealny",
-  "非現実",
-  "비현실",
-  "غير حقيقي",
-  "gerçek dışı",
-  "अवास्तविक",
-  "অবাস্তব",
-  "غیر واقعی",
-  "нереальный",
-  "εξωπραγματικό",
-  "ireal",
-  "irreala"
+  "līmen",
+  "limen",
+  "liminalis",
+  "transitus",
+  "fīnis",
+  "threshold",
+  "intervāllum",
+  "ōrdō",
+  "spatium",
+  "intersitium",
+  "margō",
+  "praeter",
+  "aliēnus",
+  "suspēnsus",
+  "extra",
+  "quasi",
+  "nōnrealitas"
 ];
 const wait=milliseconds=>new Promise(resolve=>window.setTimeout(resolve,milliseconds));
 
