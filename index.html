@@ -753,12 +753,9 @@ function startLimen(){
   });
 }
 
-// The readyState check also covers cases where this script runs after the load event.
-if(document.readyState==="complete"){
-  startLimen();
-}else{
-  window.addEventListener("load",startLimen,{once:true});
-}
+// Start immediately instead of waiting for window.load.
+// The load event can be delayed by the very images this screen is waiting for.
+startLimen();
 
 if("serviceWorker"in navigator){
   window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}),{once:true});
