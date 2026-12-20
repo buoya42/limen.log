@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="https://buoya42.github.io/limen.log/assets/banner.png" fetchpriority="high">
 <title>LIMEN.LOG</title>
 <script>
 /* Always start LIMEN.LOG at the beginning of the page. */
@@ -27,9 +28,37 @@ window.addEventListener("pageshow", resetPageScroll);
 html{background:var(--bg);scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"EB Garamond",Georgia,serif}
 .wrap{width:min(1100px,94vw);margin:auto}
-.hero{position:relative;padding:0 0 2rem;min-height:570px;display:grid;align-content:start}
-.banner{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;object-position:center top;margin:0 auto;opacity:.96}
-.intro{position:relative;margin-top:-3rem;padding:0 5%;text-shadow:0 2px 18px #000}
+.hero{
+  position:relative;
+  isolation:isolate;
+  padding:0 0 2rem;
+  min-height:570px;
+  display:grid;
+  align-content:start;
+}
+.hero::before{
+  content:"";
+  display:block;
+  width:100%;
+  height:min(520px,calc(min(94vw,1100px)*.5625));
+  pointer-events:none;
+  user-select:none;
+  background-image:
+    linear-gradient(to bottom,transparent 48%,rgba(5,4,3,.18) 68%,#050403 100%),
+    linear-gradient(to right,#050403 0%,rgba(5,4,3,.78) 5%,transparent 17%,transparent 83%,rgba(5,4,3,.78) 95%,#050403 100%),
+    radial-gradient(ellipse at 50% 42%,transparent 38%,rgba(5,4,3,.28) 100%),
+    url("https://buoya42.github.io/limen.log/assets/banner.png");
+  background-repeat:no-repeat;
+  background-position:center top;
+  background-size:100% 100%,100% 100%,100% 100%,contain;
+}
+.intro{
+  position:relative;
+  z-index:1;
+  margin-top:-3rem;
+  padding:0 5%;
+  text-shadow:0 2px 18px #000;
+}
 h1{font:400 clamp(3rem,8vw,6rem)/.95 "IM Fell English SC",Georgia,serif;margin:0 0 1.2rem;letter-spacing:.02em}
 .definition{max-width:460px;margin-left:clamp(0px,4vw,48px);font-size:clamp(1rem,2vw,1.3rem);line-height:1.35}
 .word{font-size:1.1rem;margin:0 0 .4rem}
@@ -54,7 +83,6 @@ footer{padding:0 0 30px;color:#ffffff80;font-size:.95rem;display:flex;justify-co
 footer a{color:inherit}
 @media(max-width:650px){
   .hero{min-height:0;padding-bottom:1rem}
-  .banner{max-height:none}
   .intro{margin-top:-1rem;padding:0 4%}
   .gallery{height:65vh;gap:6px}
   .tile{border-radius:12px;clip-path:inset(0 round 12px)}
@@ -190,7 +218,6 @@ body.loading{overflow:hidden}
 
 <main class="wrap">
 <header class="hero">
-<img class="banner" src="https://buoya42.github.io/limen.log/assets/banner.png" alt="LIMEN.LOG atmospheric banner" fetchpriority="high">
 <div class="intro"><h1>LIMEN.LOG</h1><div class="definition"><div class="word"><em>liminal</em> <span>/ˈlɪm.ɪ.nəl/</span></div><p>From Latin <i>līmen</i> (“threshold”), an eerie, endless transitional space suspended just outside normal reality.</p></div></div>
 </header>
 <section class="gallery-area" aria-label="Liminal image gallery"><div class="gallery" id="gallery"></div></section>
@@ -199,6 +226,9 @@ body.loading{overflow:hidden}
 <dialog id="lightbox"><div class="viewer"><img id="large" alt=""><button id="close" aria-label="Close">×</button><button id="prev" class="nav" aria-label="Previous">‹</button><button id="next" class="nav" aria-label="Next">›</button></div></dialog>
 <script>
 const sources=[1,2,3,4,5,6].map(n=>"https://buoya42.github.io/limen.log/images/limen.log%20("+n+").png");
+const bannerAsset=new Image();
+bannerAsset.decoding="async";
+bannerAsset.src="https://buoya42.github.io/limen.log/assets/banner.png";
 const gallery=document.querySelector("#gallery");
 const box=document.querySelector("#lightbox");
 const large=document.querySelector("#large");
@@ -290,7 +320,7 @@ async function waitForImage(image){
 }
 
 async function revealLimen(){
-  const images=[...document.querySelectorAll(".banner,#gallery img")];
+  const images=[bannerAsset,...document.querySelectorAll("#gallery img")];
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Images, fonts and the minimum intro duration all complete before the overlay begins to leave.
