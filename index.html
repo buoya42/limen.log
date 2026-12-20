@@ -11,17 +11,16 @@
     body { padding: 0; margin: 0; color: inherit; font: 16px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background: transparent; }
     /* Parent background shows through when embedded; standalone uses black. */
     html.standalone, html.standalone body { background: #000; }
-    #gallery { width:100%; display:flex; gap:8px; height:min(68vh, 620px); min-height:280px; }
+    #gallery { width:100%; display:flex; gap:8px; height:min(68vh, 620px); min-height:280px; visibility:hidden; }
     .panel {
       position:relative; flex:1 1 0; min-width:0; overflow:hidden; border:1px solid rgba(255,255,255,.18);
       border-radius:var(--radius); background:transparent; cursor:pointer;
       transition:flex .65s cubic-bezier(.2,.8,.2,1), transform .25s, border-color .25s;
       isolation:isolate; outline:none;
     }
-    .panel.active { flex:5 1 0; border-color:rgba(255,255,255,.5); }
+    .panel:hover, .panel:focus-visible { flex:5 1 0; border-color:rgba(255,255,255,.5); }
     .panel:focus-visible { box-shadow:0 0 0 3px #a9d8ff; }
-    .panel img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .7s; }
-    .panel:hover img { transform:scale(1.035); }
+    .panel img { width:100%; height:100%; object-fit:cover; display:block; }
     .empty { width:100%; padding:20px; border:1px dashed var(--line); border-radius:var(--radius); color:inherit; }
     dialog { border:0; padding:0; background:transparent; max-width:95vw; max-height:94vh; }
     dialog::backdrop { background:rgba(0,0,0,.82); backdrop-filter:blur(10px); }
@@ -34,8 +33,7 @@
     @media (max-width:700px) {
       #gallery { height:68vh; min-height:320px; gap:6px; }
       .panel { border-radius:16px; }
-      .panel.active { flex:7; }
-      .open { width:36px;height:36px; }
+      .panel:hover, .panel:focus-visible { flex:7 1 0; }
     }
     @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none!important; } }
   </style>
@@ -66,9 +64,11 @@
         if (!response.ok) throw new Error("Image manifest not found");
         images = await response.json();
         if (!images.length) {
-          gallery.innerHTML = '<div class="empty">No images found yet. Add images to the images/ folder, then push your changes.</div>';
+          gallery.innerHTML = '<div class="empty">No images found.</div>';
+          gallery.style.visibility = "visible";
           return;
         }
+        const imageLoads = [];
         images.forEach((src, index) => {
           const panel = document.createElement("article");
           panel.className = "panel" + (index === 0 ? " active" : "");
@@ -76,21 +76,26 @@
           panel.setAttribute("role", "button");
           panel.setAttribute("aria-label", `Expand image ${index + 1}`);
           const img = document.createElement("img");
-          img.src = src; img.alt = `Gallery image ${index + 1}`; img.loading = index < 3 ? "eager" : "lazy";
+          img.alt = `Gallery image ${index + 1}`;
+          img.loading = "eager";
+          imageLoads.push(new Promise(resolve => {
+            img.addEventListener("load", resolve, { once: true });
+            img.addEventListener("error", resolve, { once: true });
+            img.src = src;
+            if (img.complete) resolve();
+          }));
           panel.append(img);
-          panel.addEventListener("click", () => {
-            if (activeIndex === index) showImage(index);
-            else select(index);
-          });
+          panel.addEventListener("click", () => showImage(index));
           panel.addEventListener("keydown", event => {
             if (event.key === "Enter" || event.key === " ") {
               event.preventDefault();
-              if (activeIndex === index) showImage(index);
-              else select(index);
+              showImage(index);
             }
           });
           gallery.append(panel);
         });
+        await Promise.all(imageLoads);
+        gallery.style.visibility = "visible";
       } catch (error) {
         gallery.innerHTML = '<div class="empty">Could not load gallery-images.json. Make sure GitHub Pages is deployed using the included workflow.</div>';
         console.error(error);
