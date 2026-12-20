@@ -101,7 +101,7 @@
       [...gallery.children].forEach((panel, i) => panel.classList.toggle("active", i === index));
     }
     function showImage(index) {
-      activeIndex = index; largeImage.src = images[index]; largeImage.alt = "Gallery image " + (index + 1);
+      select(index); largeImage.src = images[index]; largeImage.alt = "Gallery image " + (index + 1);
       if (!dialog.open) dialog.showModal();
     }
     function step(direction) { showImage((activeIndex + direction + images.length) % images.length); }
