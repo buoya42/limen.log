@@ -730,14 +730,15 @@ const words=[
 const wait=milliseconds=>new Promise(resolve=>window.setTimeout(resolve,milliseconds));
 
 async function showLanguageSequence(){
-  // Give every translation a longer reading window before the next gentle fade.
-  for(let i=1;i<words.length;i++){
+  // Keep English first, then shuffle the remaining translations for each visit.
+  const sequence=[words[0],...words.slice(1).sort(()=>Math.random()-.5)];
+  for(let i=1;i<sequence.length;i++){
     await wait(1500);
     loaderWord.classList.add("is-changing");
     await wait(680);
-    loaderWord.textContent=words[i].text;
-    loaderWord.lang=words[i].lang;
-    loaderWord.dir=words[i].dir||"auto";
+    loaderWord.textContent=sequence[i].text;
+    loaderWord.lang=sequence[i].lang;
+    loaderWord.dir=sequence[i].dir||"auto";
     loaderWord.classList.remove("is-changing");
   }
   // Let the final translation remain visible before the LIMEN.LOG title appears.
