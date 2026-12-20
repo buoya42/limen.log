@@ -451,7 +451,7 @@ body.loading{overflow:hidden}
   opacity:1;
   filter:blur(0);
   transform:translateY(0);
-  transition:opacity 500ms cubic-bezier(.2,.7,.2,1),filter 600ms ease,transform 600ms cubic-bezier(.2,.7,.2,1);
+  transition:opacity 190ms cubic-bezier(.2,.7,.2,1),filter 220ms ease,transform 220ms cubic-bezier(.2,.7,.2,1);
   will-change:opacity,filter,transform;
 }
 .loader-word.is-changing{
@@ -526,15 +526,22 @@ const sources=[1,2,3,4,5,6].map(n=>"https://buoya42.github.io/limen.log/images/l
 const bannerAsset=new Image();
 bannerAsset.decoding="async";
 bannerAsset.src="https://buoya42.github.io/limen.log/assets/banner.png";
+
 const gallery=document.querySelector("#gallery");
-const activeSection=document.querySelector("#activeSection");\nconst selectedNote=document.querySelector("#selectedNote");\nconst selectedKicker=document.querySelector("#selectedKicker");\nconst selectedTitle=document.querySelector("#selectedTitle");\nconst selectedDescription=document.querySelector("#selectedDescription");\nconst selectedExtra=document.querySelector("#selectedExtra");
+const activeSection=document.querySelector("#activeSection");
+const selectedNote=document.querySelector("#selectedNote");
+const selectedKicker=document.querySelector("#selectedKicker");
+const selectedTitle=document.querySelector("#selectedTitle");
+const selectedDescription=document.querySelector("#selectedDescription");
+const selectedExtra=document.querySelector("#selectedExtra");
 
 // Temporary copy: replace these titles and descriptions with your own text later.
 const canHover=window.matchMedia("(hover:hover) and (pointer:fine)").matches;
 const sections=sources.map((src,index)=>({
   kicker:String(index+1).padStart(2,"0")+" / ABOUT",
   title:"Your title goes here",
-  description:"Your text about this part of your purpose will appear here."
+  description:"Your text about this part of your purpose will appear here.",
+  extra:""
 }));
 
 sources.forEach((src,index)=>{
@@ -581,11 +588,13 @@ sources.forEach((src,index)=>{
 function toggleSection(panel,hint,index){
   const note=sections[index];
   const wasOpen=panel.classList.contains("is-active");
+
   gallery.querySelectorAll(".tile.is-active").forEach(other=>{
     other.classList.remove("is-active");
     other.setAttribute("aria-expanded","false");
     other.querySelector(".tile-hint").textContent=canHover?"Hover to explore":"Tap to explore";
   });
+
   if(!wasOpen){
     panel.classList.add("is-active");
     panel.setAttribute("aria-expanded","true");
@@ -599,7 +608,9 @@ function toggleSection(panel,hint,index){
     requestAnimationFrame(()=>selectedNote.classList.add("is-visible"));
   }else{
     selectedNote.classList.remove("is-visible");
-    window.setTimeout(()=>{if(!selectedNote.classList.contains("is-visible"))selectedNote.hidden=true},480);
+    window.setTimeout(()=>{
+      if(!selectedNote.classList.contains("is-visible"))selectedNote.hidden=true;
+    },480);
     activeSection.textContent="—";
   }
 }
@@ -607,85 +618,111 @@ function toggleSection(panel,hint,index){
 const loader=document.querySelector("#limenLoader");
 const loaderWord=document.querySelector("#loaderWord");
 const words=[
-  "unreal","irreal","irréel","irreale","onwerkelijk",
-  "nerealnyy","nerealnyi","nerealno","higenjitsu",
-  "bu zhenshi","bihyeonsil","ghayr haqiqi","gercek disi",
-  "avaastavik","obastob","gheyr vaghei","nierealny",
-  "ireal","irrealidade","irreala"
+  "unreal",
+  "irreal",
+  "irréel",
+  "irreale",
+  "unwirklich",
+  "onwerkelijk",
+  "nierealny",
+  "非現実",
+  "비현실",
+  "غير حقيقي",
+  "gerçek dışı",
+  "अवास्तविक",
+  "অবাস্তব",
+  "غیر واقعی",
+  "нереальный",
+  "εξωπραγματικό",
+  "ireal",
+  "irreala"
 ];
-// Keep English first, then shuffle the remaining languages on every page load.
-for(let i=words.length-1;i>1;i--){
-  const j=1+Math.floor(Math.random()*i);
-  [words[i],words[j]]=[words[j],words[i]];
-}
-let wordIndex=0;
-let keepCycling=true;
-
 const wait=milliseconds=>new Promise(resolve=>window.setTimeout(resolve,milliseconds));
 
-async function cycleWords(){
-  while(keepCycling){
-    await wait(2100);
-    if(!keepCycling)break;
+async function showLanguageSequence(){
+  // Every translation is shown in order, even when the images load quickly.
+  for(let i=1;i<words.length;i++){
+    await wait(340);
     loaderWord.classList.add("is-changing");
-    await wait(520);
-    if(!keepCycling)break;
-    wordIndex=(wordIndex+1)%words.length;
-    loaderWord.textContent=words[wordIndex];
+    await wait(190);
+    loaderWord.textContent=words[i];
     loaderWord.classList.remove("is-changing");
   }
 }
-const wordSequence=cycleWords();
 
 async function waitForImage(image){
+  // A slow or unavailable image must never keep the loading screen open forever.
   if(image.loading==="lazy")image.loading="eager";
 
-  if(!image.complete){
-    await new Promise(resolve=>{
-      const finish=()=>resolve();
-      image.addEventListener("load",finish,{once:true});
-      image.addEventListener("error",finish,{once:true});
-      if(image.complete)finish();
-    });
-  }
+  const loaded=image.complete?Promise.resolve():new Promise(resolve=>{
+    const finish=()=>resolve();
+    image.addEventListener("load",finish,{once:true});
+    image.addEventListener("error",finish,{once:true});
+    if(image.complete)finish();
+  });
+  await Promise.race([loaded,wait(6500)]);
 
-  // Wait for the browser to decode each successfully fetched image before revealing the page.
-  if(image.naturalWidth>0 && typeof image.decode==="function"){
-    try{await image.decode()}catch(error){/* A decode failure must not hold the page forever. */}
+  if(image.naturalWidth>0&&typeof image.decode==="function"){
+    try{await Promise.race([image.decode(),wait(1500)])}catch(error){}
   }
+}
+
+async function waitForFonts(){
+  if(!document.fonts)return;
+  try{
+    await Promise.race([
+      Promise.all([
+        document.fonts.load('italic 400 3rem "EB Garamond"'),
+        document.fonts.load('400 3rem "IM Fell English SC"'),
+        document.fonts.ready
+      ]),
+      wait(3500)
+    ]);
+  }catch(error){}
 }
 
 async function revealLimen(){
+  if(!loader||!loaderWord)return;
+
   const images=[bannerAsset,...document.querySelectorAll("#gallery img")];
-  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const assetsReady=Promise.all([
+    Promise.all(images.map(waitForImage)),
+    waitForFonts()
+  ]);
 
-  // Images, fonts and the minimum intro duration all complete before the overlay begins to leave.
-  const imagesReady=Promise.all(images.map(waitForImage));
-  const fontsReady=document.fonts?Promise.all([
-    document.fonts.load('italic 400 3rem "EB Garamond"'),
-    document.fonts.load('400 3rem "IM Fell English SC"'),
-    document.fonts.ready
-  ]):Promise.resolve();
-
-  await Promise.all([imagesReady,fontsReady,wait(reducedMotion?900:4300)]);
+  // Wait for both the assets (with time limits) and the complete multilingual sequence.
+  await Promise.all([assetsReady,showLanguageSequence()]);
 
   resetPageScroll();
-  keepCycling=false;
-  await wordSequence;
   loaderWord.classList.add("is-changing");
-  await wait(reducedMotion?30:560);
+  await wait(190);
   loaderWord.textContent="limen.log";
   loaderWord.classList.remove("is-changing");
-  await wait(reducedMotion?80:1000);
+  await wait(950);
+
   loader.classList.add("is-leaving");
   document.body.classList.remove("loading");
-  await wait(reducedMotion?30:1100);
+  await wait(1100);
   loader.remove();
 }
-window.addEventListener("load",revealLimen,{once:true});
+
+function startLimen(){
+  revealLimen().catch(error=>{
+    console.error("LIMEN.LOG loader error:",error);
+    document.body.classList.remove("loading");
+    if(loader)loader.remove();
+  });
+}
+
+// The readyState check also covers cases where this script runs after the load event.
+if(document.readyState==="complete"){
+  startLimen();
+}else{
+  window.addEventListener("load",startLimen,{once:true});
+}
 
 if("serviceWorker"in navigator){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}),{once:true});
 }
 </script>
 </body>
