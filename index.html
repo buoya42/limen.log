@@ -71,7 +71,7 @@
         const imageLoads = [];
         images.forEach((src, index) => {
           const panel = document.createElement("article");
-          panel.className = "panel" + (index === 0 ? " active" : "");
+          panel.className = "panel";
           panel.tabIndex = 0;
           panel.setAttribute("role", "button");
           panel.setAttribute("aria-label", `Expand image ${index + 1}`);
