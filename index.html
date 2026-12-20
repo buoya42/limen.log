@@ -713,9 +713,9 @@ const words=[
 const wait=milliseconds=>new Promise(resolve=>window.setTimeout(resolve,milliseconds));
 
 async function showLanguageSequence(){
-  // Show the same idea in several languages, with a calm pause between each word.
+  // Give every translation a longer reading window before the next gentle fade.
   for(let i=1;i<words.length;i++){
-    await wait(760);
+    await wait(1500);
     loaderWord.classList.add("is-changing");
     await wait(680);
     loaderWord.textContent=words[i].text;
