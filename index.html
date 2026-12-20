@@ -32,7 +32,7 @@ body::after{
   content:"";
   position:fixed;
   inset:0;
-  z-index:2;
+  z-index:3;
   pointer-events:none;
   opacity:.038;
   background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E");
@@ -40,13 +40,13 @@ body::after{
   animation:grain-drift .32s steps(2) infinite;
 }
 @keyframes grain-drift{0%{transform:translate(0,0)}50%{transform:translate(-1%,1%)}100%{transform:translate(1%,-1%)}}
-@media(max-width:900px){body::after{opacity:.027}body::before{opacity:.04}.ambient-specimen{display:none}}
+@media(max-width:900px){body::after{opacity:.027}body::before{opacity:.04}.ambient-liquid{width:clamp(220px,55vw,380px);height:clamp(190px,45vw,320px)}}
 @media(prefers-reduced-motion:reduce){body::after{animation:none}}
-.wrap{position:relative;z-index:1;width:min(1120px,92vw);margin:auto}
-.ambient-specimen{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 700ms ease;mix-blend-mode:multiply}
+.wrap{position:relative;z-index:2;width:min(1120px,92vw);margin:auto}
+.ambient-specimen{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 700ms ease;mix-blend-mode:soft-light;filter:url(#liquid-warp)}
 .ambient-specimen.is-active{opacity:1}
-.ambient-liquid{position:absolute;left:var(--liquid-x,50vw);top:var(--liquid-y,50vh);width:clamp(230px,34vw,470px);height:clamp(190px,29vw,390px);transform:translate(-50%,-50%);border-radius:58% 42% 65% 35% / 43% 57% 38% 62%;background:radial-gradient(ellipse at 38% 42%,rgba(122,103,82,.13),rgba(83,68,53,.085) 37%,rgba(35,29,23,.055) 60%,transparent 76%);animation:liquid-morph 8s ease-in-out infinite alternate;will-change:transform,border-radius}
-.ambient-liquid::after{content:"";position:absolute;inset:0;border-radius:inherit;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");background-size:140px 140px;opacity:.22;mix-blend-mode:soft-light}
+.ambient-liquid{position:absolute;left:var(--liquid-x,50vw);top:var(--liquid-y,50vh);width:clamp(260px,38vw,540px);height:clamp(220px,32vw,440px);transform:translate(-50%,-50%);border-radius:58% 42% 65% 35% / 43% 57% 38% 62%;background:radial-gradient(ellipse at 38% 42%,rgba(151,91,55,.16),rgba(112,72,46,.105) 37%,rgba(63,45,32,.065) 60%,transparent 76%);animation:liquid-morph 8s ease-in-out infinite alternate;will-change:transform,border-radius;transition:left 220ms cubic-bezier(.2,.7,.25,1),top 220ms cubic-bezier(.2,.7,.25,1)}
+.ambient-liquid::after{content:"";position:absolute;inset:0;border-radius:inherit;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");background-size:140px 140px;opacity:.28;mix-blend-mode:soft-light;filter:contrast(1.12)}
 @keyframes liquid-morph{0%{border-radius:58% 42% 65% 35% / 43% 57% 38% 62%;transform:translate(-50%,-50%) rotate(-12deg) scale(.92)}50%{border-radius:38% 62% 44% 56% / 60% 36% 64% 40%;transform:translate(-50%,-50%) rotate(9deg) scale(1.08)}100%{border-radius:67% 33% 39% 61% / 37% 66% 34% 63%;transform:translate(-50%,-50%) rotate(22deg) scale(.98)}}
 .hero{
   position:relative;
@@ -552,7 +552,7 @@ body.loading{overflow:hidden}
 </div>
 <noscript><style>.limen-loader{display:none!important}body.loading{overflow:auto!important}</style></noscript>
 
-<div class="ambient-specimen" id="ambientSpecimen" aria-hidden="true"><div class="ambient-liquid"></div></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="liquid-warp"><feTurbulence type="fractalNoise" baseFrequency=".012 .018" numOctaves="2" seed="8" result="flow"/><feDisplacementMap in="SourceGraphic" in2="flow" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter></svg>\n<div class="ambient-specimen" id="ambientSpecimen" aria-hidden="true"><div class="ambient-liquid"></div></div>
 <main class="wrap">
 <header class="hero">
 <div class="intro"><h1>LIMEN.LOG</h1><div class="definition"><div class="word"><em>liminal</em> <span>/ˈlɪm.ɪ.nəl/</span></div><p>From Latin <i>līmen</i> (“threshold”), an eerie, endless transitional space suspended just outside normal reality.</p></div></div>
@@ -755,7 +755,7 @@ if("IntersectionObserver"in window && !window.matchMedia("(prefers-reduced-motio
   revealElements.forEach(element=>revealObserver.observe(element));
 }
 
-// Subtle grainy liquid texture follows the cursor across the entire page.
+// A warm, softly textured living-liquid specimen follows the pointer across the whole page, behind the content so it never illuminates images or text.
 if(window.matchMedia("(hover:hover) and (pointer:fine)").matches){
   const specimen=document.querySelector("#ambientSpecimen");
   let queued=false,point=null;
