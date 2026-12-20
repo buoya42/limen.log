@@ -396,6 +396,7 @@ bannerAsset.src="https://buoya42.github.io/limen.log/assets/banner.png";
 const gallery=document.querySelector("#gallery");
 
 // Temporary copy: replace these titles and descriptions with your own text later.
+const canHover=window.matchMedia("(hover:hover) and (pointer:fine)").matches;
 const sections=sources.map((src,index)=>({
   kicker:String(index+1).padStart(2,"0")+" / ABOUT",
   title:"Your title goes here",
@@ -420,7 +421,6 @@ sources.forEach((src,index)=>{
 
   const info=document.createElement("span");
   info.className="tile-info";
-  info.setAttribute("aria-hidden","true");
 
   const kicker=document.createElement("span");
   kicker.className="tile-kicker";
@@ -436,7 +436,7 @@ sources.forEach((src,index)=>{
 
   const hint=document.createElement("span");
   hint.className="tile-hint";
-  hint.textContent="Tap to explore";
+  hint.textContent=canHover?"Hover or click to explore":"Tap to explore";
 
   info.append(kicker,title,description,hint);
   panel.append(image,info);
@@ -449,13 +449,11 @@ function toggleSection(panel,hint,index){
   gallery.querySelectorAll(".tile.is-active").forEach(other=>{
     other.classList.remove("is-active");
     other.setAttribute("aria-expanded","false");
-    other.querySelector(".tile-info").setAttribute("aria-hidden","true");
-    other.querySelector(".tile-hint").textContent="Tap to explore";
+    other.querySelector(".tile-hint").textContent=canHover?"Hover or click to explore":"Tap to explore";
   });
   if(!wasOpen){
     panel.classList.add("is-active");
     panel.setAttribute("aria-expanded","true");
-    panel.querySelector(".tile-info").setAttribute("aria-hidden","false");
     hint.textContent="Tap to close";
   }
 }
