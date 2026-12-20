@@ -84,6 +84,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #fileInput{display:none}
 @media(max-width:980px){.layout{grid-template-columns:205px minmax(280px,1fr) 260px}.brand small{display:none}.status-top{display:none}}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.left,.right{display:none}.topbar{gap:4px}.brand{font-size:18px}.tool{padding:0 8px}.canvas-scroll{padding:14px}}
+.beginner-help{margin:0 10px 10px;padding:11px 12px;border:1px solid #d7c4a433;background:#d7c4a40b;border-radius:9px;color:#c9bdab;font-size:11px;line-height:1.55}
+.beginner-help b{display:block;color:#eee9df;font-size:12px;margin-bottom:4px}
+.beginner-help span{display:block;margin-top:3px}
+.add-item b{font-size:12px}
 </style>
 </head>
 <body>
@@ -105,8 +109,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </header>
 <main class="layout">
   <aside class="side left">
-    <div class="side-head"><strong>Workspace</strong><span style="font-size:10px;color:var(--muted)">LAYERS</span></div>
+    <div class="side-head"><strong>Page & elements</strong><span style="font-size:10px;color:var(--muted)">YOUR PAGE</span></div>
     <div class="tabs"><button class="tab active" data-tab="layers">Layers</button><button class="tab" data-tab="add">Add</button></div>
+    <div class="beginner-help"><b>Easy editing :3</b><span>Click anything to select it, then drag to move.</span><span>Double-click text to write your own. Use the little corners to resize.</span><span>Use <strong>Add</strong> to place new things, and Export HTML to save your page.</span></div>
     <section class="panel" id="layersPanel">
       <input class="search" id="layerSearch" placeholder="Search layers…" autocomplete="off">
       <div class="layer-tools"><button id="expandLayers">Expand all</button><button id="collapseLayers">Collapse</button></div>
@@ -146,35 +151,35 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div id="inspector" hidden>
         <p class="selection-title">SELECTED LAYER<b id="selectedName">—</b></p>
         <div class="group">
-          <div class="group-title">Position & size</div>
+          <div class="group-title">Move & resize</div>
           <div class="grid2">
-            <div class="field"><label for="posX">X offset</label><input id="posX" type="number" step="1"></div>
-            <div class="field"><label for="posY">Y offset</label><input id="posY" type="number" step="1"></div>
-            <div class="field"><label for="width">Width (px)</label><input id="width" type="number" min="1"></div>
-            <div class="field"><label for="height">Height (px)</label><input id="height" type="number" min="1"></div>
-            <div class="field"><label for="rotation">Rotation (°)</label><input id="rotation" type="number" step="1"></div>
-            <div class="field"><label for="opacity">Opacity (%)</label><input id="opacity" type="number" min="0" max="100"></div>
+            <div class="field"><label for="posX">Move left / right (X)</label><input id="posX" type="number" step="1"></div>
+            <div class="field"><label for="posY">Move up / down (Y)</label><input id="posY" type="number" step="1"></div>
+            <div class="field"><label for="width">Width</label><input id="width" type="number" min="1"></div>
+            <div class="field"><label for="height">Height</label><input id="height" type="number" min="1"></div>
+            <div class="field"><label for="rotation">Turn (degrees)</label><input id="rotation" type="number" step="1"></div>
+            <div class="field"><label for="opacity">See-through (%)</label><input id="opacity" type="number" min="0" max="100"></div>
           </div>
           <div class="small-btns"><button id="front">Bring forward ↑</button><button id="back">Send backward ↓</button></div>
         </div>
         <div class="group">
-          <div class="group-title">Appearance</div>
+          <div class="group-title">Look & style</div>
           <div class="grid2">
-            <div class="field"><label for="fill">Background</label><input id="fill" type="color" value="#030201"></div>
-            <div class="field"><label for="textColor">Text color</label><input id="textColor" type="color" value="#f4f0e9"></div>
-            <div class="field"><label for="radius">Corner radius (px)</label><input id="radius" type="number" min="0"></div>
-            <div class="field"><label for="fontSize">Font size (px)</label><input id="fontSize" type="number" min="1"></div>
+            <div class="field"><label for="fill">Background color</label><input id="fill" type="color" value="#030201"></div>
+            <div class="field"><label for="textColor">Writing color</label><input id="textColor" type="color" value="#f4f0e9"></div>
+            <div class="field"><label for="radius">Round corners</label><input id="radius" type="number" min="0"></div>
+            <div class="field"><label for="fontSize">Text size</label><input id="fontSize" type="number" min="1"></div>
           </div>
-          <div class="field"><label for="fontFamily">Font family</label><select id="fontFamily"><option value="">Original / inherited</option><option value="EB Garamond, Georgia, serif">EB Garamond</option><option value="IM Fell English SC, Georgia, serif">IM Fell English SC</option><option value="Georgia, serif">Georgia</option><option value="Arial, sans-serif">Arial</option><option value="system-ui, sans-serif">System UI</option></select></div>
+          <div class="field"><label for="fontFamily">Text style / font</label><select id="fontFamily"><option value="">Original / inherited</option><option value="EB Garamond, Georgia, serif">EB Garamond</option><option value="IM Fell English SC, Georgia, serif">IM Fell English SC</option><option value="Georgia, serif">Georgia</option><option value="Arial, sans-serif">Arial</option><option value="system-ui, sans-serif">System UI</option></select></div>
           <div class="field"><label for="textAlign">Text alignment</label><select id="textAlign"><option value="">Original</option><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option><option value="justify">Justify</option></select></div>
           <div class="field" id="image-field"><label for="imageSrc">Image source URL</label><input id="imageSrc" type="url" placeholder="https://…"><button class="side-action" id="applyImageSrc">Apply image URL</button></div>
           <div class="field" id="text-field" hidden><label for="textContent">Text content</label><textarea id="textContent"></textarea></div>
         </div>
         <div class="group">
-          <div class="group-title">Scroll motion / depth</div>
-          <div class="field"><label for="scrollFx">Scroll effect</label><select id="scrollFx"><option value="">None</option><option value="fade">Fade in</option><option value="rise">Rise into view</option><option value="parallax">Parallax depth</option><option value="tilt">3D tilt</option><option value="zoom">Depth zoom</option></select></div>
+          <div class="group-title">Scroll animations</div>
+          <div class="field"><label for="scrollFx">Animation when scrolling</label><select id="scrollFx"><option value="">None</option><option value="fade">Fade in</option><option value="rise">Rise into view</option><option value="parallax">Parallax depth</option><option value="tilt">3D tilt</option><option value="zoom">Depth zoom</option></select></div>
           <div class="field"><label for="depth">Effect intensity</label><input id="depth" type="range" min="10" max="100" step="5" value="45"></div>
-          <p class="hint">Effects respond to page scrolling. Try Parallax or 3D tilt for a more cinematic feel. They are included when you export the HTML.</p>
+          <p class="hint">Choose an effect and scroll your page to see it. “Rise” gently floats things in; “Parallax” adds depth; “3D tilt” gives a cinematic angle. Effects are saved when you export.</p>
         </div>
       </div>
     </div>
