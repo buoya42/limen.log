@@ -3,44 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Image Gallery</title>
+  <meta name="theme-color" content="#020100">
+  <meta name="description" content="Limen.log — a collection of liminal spaces, suspended just outside normal reality.">
+  <title>LIMEN.LOG — liminal spaces</title>
   <style>
-    :root { --line: rgba(255,255,255,.22); --radius: 22px; }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; width: 100%; min-height: 100%; }
-    body { padding: 0; margin: 0; color: inherit; font: 16px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background: transparent; }
-    /* Parent background shows through when embedded; standalone uses black. */
-    html.standalone, html.standalone body { background: #000; }
-    #gallery { width:100%; display:flex; gap:8px; height:min(68vh, 620px); min-height:280px; visibility:hidden; }
-    .panel {
-      position:relative; flex:1 1 0; min-width:0; overflow:hidden; border:1px solid rgba(255,255,255,.18);
-      border-radius:var(--radius); background:transparent; cursor:pointer;
-      transition:flex .65s cubic-bezier(.2,.8,.2,1), transform .25s, border-color .25s;
-      isolation:isolate; outline:none;
+    @font-face {
+      font-family: "IM Fell English SC";
+      src: url("./fonts/im-fell-english-sc.woff2") format("woff2");
+      font-display: swap;
     }
-    .panel:hover, .panel:focus-visible { flex:5 1 0; border-color:rgba(255,255,255,.5); }
+    @font-face {
+      font-family: "EB Garamond";
+      src: url("./fonts/eb-garamond.woff2") format("woff2");
+      font-display: swap;
+    }
+    :root { color-scheme: dark; --bg:#020100; --white:#fff; --muted:rgba(255,255,255,.72); --line:rgba(255,255,255,.18); --radius:18px; }
+    * { box-sizing:border-box; }
+    html { background:var(--bg); scroll-behavior:smooth; }
+    body { margin:0; min-height:100vh; background:var(--bg); color:var(--white); font-family:"EB Garamond",Georgia,serif; }
+    .intro { min-height:65vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:clamp(36px,8vw,100px) 24px 60px; }
+    h1 { margin:0; font-family:"IM Fell English SC",Georgia,serif; font-size:clamp(3.2rem,10vw,8rem); font-weight:400; letter-spacing:.055em; line-height:1; }
+    .definition { max-width:650px; margin:clamp(26px,5vw,48px) 0 0; font-size:clamp(1.25rem,2.7vw,2rem); line-height:1.45; color:var(--muted); }
+    .word { margin:18px 0 0; font-size:1.1rem; letter-spacing:.08em; color:rgba(255,255,255,.55); }
+    .gallery-wrap { padding:0 clamp(12px,3vw,36px) 42px; }
+    #gallery { width:100%; display:flex; gap:8px; height:min(68vh,620px); min-height:280px; visibility:hidden; }
+    .panel { position:relative; flex:1 1 0; min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius); background:#080706; cursor:pointer; transition:flex .65s cubic-bezier(.2,.8,.2,1),border-color .25s; outline:none; }
+    .panel:hover,.panel:focus-visible { flex:5 1 0; border-color:rgba(255,255,255,.5); }
     .panel:focus-visible { box-shadow:0 0 0 3px #a9d8ff; }
     .panel img { width:100%; height:100%; object-fit:cover; display:block; }
-    .empty { width:100%; padding:20px; border:1px dashed var(--line); border-radius:var(--radius); color:inherit; }
+    .empty { width:100%; padding:20px; border:1px dashed var(--line); border-radius:var(--radius); color:var(--muted); }
     dialog { border:0; padding:0; background:transparent; max-width:95vw; max-height:94vh; }
-    dialog::backdrop { background:rgba(0,0,0,.82); backdrop-filter:blur(10px); }
+    dialog::backdrop { background:rgba(0,0,0,.88); backdrop-filter:blur(10px); }
     .viewer { position:relative; display:grid; place-items:center; }
-    .viewer img { display:block; max-width:92vw; max-height:86vh; object-fit:contain; border-radius:18px; }
+    .viewer img { display:block; max-width:92vw; max-height:86vh; object-fit:contain; border-radius:12px; }
     .viewer button { position:absolute; border:1px solid var(--line); background:rgba(25,25,30,.65); color:white; backdrop-filter:blur(15px); cursor:pointer; }
     #close { top:12px; right:12px; border-radius:50%; width:44px;height:44px;font-size:24px; }
     .nav { top:50%; transform:translateY(-50%); border-radius:50%; width:48px;height:48px;font-size:26px; }
     #prev { left:12px; } #next { right:12px; }
-    @media (max-width:700px) {
+    @media(max-width:700px) {
+      .intro { min-height:55vh; }
       #gallery { height:68vh; min-height:320px; gap:6px; }
-      .panel { border-radius:16px; }
-      .panel:hover, .panel:focus-visible { flex:7 1 0; }
+      .panel { border-radius:12px; }
+      .panel:hover,.panel:focus-visible { flex:7 1 0; }
     }
-    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none!important; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; scroll-behavior:auto!important; } }
   </style>
 </head>
 <body>
-  <main>
-    <div id="gallery" aria-label="Image accordion gallery"></div>
+  <header class="intro">
+    <h1>LIMEN.LOG</h1>
+    <p class="definition"><em>Liminal</em> — from Latin <em>līmen</em> (“threshold”), an eerie, endless transitional space suspended just outside normal reality.</p>
+    <p class="word">/ˈlɪm.ɪ.nəl/</p>
+  </header>
+  <main class="gallery-wrap">
+    <div id="gallery" aria-label="Liminal image gallery"></div>
   </main>
   <dialog id="lightbox" aria-label="Fullscreen image viewer">
     <div class="viewer">
@@ -55,9 +71,6 @@
     const dialog = document.querySelector("#lightbox");
     const largeImage = document.querySelector("#largeImage");
     let images = [], activeIndex = 0;
-
-    // The GitHub Actions workflow creates gallery-images.json from every image in /images.
-    // Supported formats: jpg, jpeg, png, webp, gif, avif.
     async function init() {
       try {
         const response = await fetch("./gallery-images.json");
@@ -74,39 +87,35 @@
           panel.className = "panel";
           panel.tabIndex = 0;
           panel.setAttribute("role", "button");
-          panel.setAttribute("aria-label", `Expand image ${index + 1}`);
+          panel.setAttribute("aria-label", `Open gallery image ${index + 1}`);
           const img = document.createElement("img");
-          img.alt = `Gallery image ${index + 1}`;
+          img.alt = `Liminal space ${index + 1}`;
           img.loading = "eager";
           imageLoads.push(new Promise(resolve => {
-            img.addEventListener("load", resolve, { once: true });
-            img.addEventListener("error", resolve, { once: true });
+            img.addEventListener("load", resolve, { once:true });
+            img.addEventListener("error", resolve, { once:true });
             img.src = src;
             if (img.complete) resolve();
           }));
           panel.append(img);
           panel.addEventListener("click", () => showImage(index));
           panel.addEventListener("keydown", event => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              showImage(index);
-            }
+            if (event.key === "Enter" || event.key === " ") { event.preventDefault(); showImage(index); }
           });
           gallery.append(panel);
         });
         await Promise.all(imageLoads);
         gallery.style.visibility = "visible";
-      } catch (error) {
-        gallery.innerHTML = '<div class="empty">Could not load gallery-images.json. Make sure GitHub Pages is deployed using the included workflow.</div>';
+      } catch(error) {
+        gallery.innerHTML = '<div class="empty">Gallery could not load. Check the GitHub Pages deployment.</div>';
+        gallery.style.visibility = "visible";
         console.error(error);
       }
     }
-    function select(index) {
-      activeIndex = index;
-      [...gallery.children].forEach((panel, i) => panel.classList.toggle("active", i === index));
-    }
     function showImage(index) {
-      select(index); largeImage.src = images[index]; largeImage.alt = "Gallery image " + (index + 1);
+      activeIndex = index;
+      largeImage.src = images[index];
+      largeImage.alt = "Liminal space " + (index + 1);
       if (!dialog.open) dialog.showModal();
     }
     function step(direction) { showImage((activeIndex + direction + images.length) % images.length); }
@@ -119,7 +128,6 @@
       if (event.key === "ArrowLeft") step(-1);
       if (event.key === "ArrowRight") step(1);
     });
-    try { if (window.self === window.top) document.documentElement.classList.add("standalone"); } catch (_) {}
     init();
   </script>
 </body>
