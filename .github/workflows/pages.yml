@@ -1,0 +1,55 @@
+name: Deploy image accordion to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build site and auto-detect images
+        run: |
+          mkdir -p _site/images
+          cp index.html _site/index.html
+          python3 - <<'PY'
+          import json, pathlib, shutil
+          root = pathlib.Path("images")
+          extensions = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
+          files = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in extensions)
+          for p in files:
+              target = pathlib.Path("_site") / p
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(p, target)
+          paths = ["./" + p.as_posix() for p in files]
+          pathlib.Path("_site/gallery-images.json").write_text(json.dumps(paths, indent=2), encoding="utf-8")
+          print(f"Detected {len(paths)} gallery images")
+          PY
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101116">
+  <title>Image Gallery</title>
+  <style>
+    :root {
+      --bg: #101116; --glass: rgba(255,255,255,.10);
+      --line: rgba(255,255,255,.18); --text: #f7f7fb;
+      --muted: rgba(247,247,251,.72); --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; min-height: 100%; }
+    body {
+      padding: 0; color: var(--text); font: 16px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+      background: transparent;
+    }
+    /* Standalone fallback: black. Embedded pages remain transparent so the host can show through. */
+    @supports not (background: transparent) { body { background: #000; } }
+    #gallery { width:100%; display:flex; gap:8px; height:min(68vh, 620px); min-height:280px; }
+    .panel {
+      position:relative; flex:1 1 0; min-width:0; overflow:hidden; border:1px solid rgba(255,255,255,.18);
+      border-radius:var(--radius); background:transparent; cursor:pointer;
+      transition:flex .65s cubic-bezier(.2,.8,.2,1), transform .25s, border-color .25s;
+      isolation:isolate; outline:none;
+    }
+    .panel.active { flex:5 1 0; border-color:rgba(255,255,255,.5); }
+    .panel:focus-visible { box-shadow:0 0 0 3px #a9d8ff; }
+    .panel img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .7s; }
+    .panel:hover img { transform:scale(1.035); }
+    .panel::after { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(0deg,rgba(0,0,0,.68),transparent 55%,rgba(0,0,0,.12)); pointer-events:none; }
+    .caption { position:absolute; z-index:2; right:12px; bottom:12px; }
+    .open { border:1px solid var(--line); background:rgba(255,255,255,.17); color:white; border-radius:50%; width:42px;height:42px; font-size:20px; backdrop-filter:blur(16px); cursor:pointer; }
+    .empty { width:100%; padding:20px; border:1px dashed rgba(255,255,255,.25); border-radius:var(--radius); color:var(--muted); }
+    dialog { border:0; padding:0; background:transparent; max-width:95vw; max-height:94vh; }
+    dialog::backdrop { background:rgba(0,0,0,.82); backdrop-filter:blur(10px); }
+    .viewer { position:relative; display:grid; place-items:center; }
+    .viewer img { display:block; max-width:92vw; max-height:86vh; object-fit:contain; border-radius:18px; }
+    .viewer button { position:absolute; border:1px solid var(--line); background:rgba(25,25,30,.65); color:white; backdrop-filter:blur(15px); cursor:pointer; }
+    #close { top:12px; right:12px; border-radius:50%; width:44px;height:44px;font-size:24px; }
+    .nav { top:50%; transform:translateY(-50%); border-radius:50%; width:48px;height:48px;font-size:26px; }
+    #prev { left:12px; } #next { right:12px; }
+    @media (max-width:700px) {
+      #gallery { height:68vh; min-height:320px; gap:6px; }
+      .panel { border-radius:16px; }
+      .panel.active { flex:7; }
+      .open { width:36px;height:36px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none!important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="gallery" aria-label="Image accordion gallery"></div>
+  </main>
+  <dialog id="lightbox" aria-label="Fullscreen image viewer">
+    <div class="viewer">
+      <img id="largeImage" alt="">
+      <button id="close" aria-label="Close viewer">×</button>
+      <button id="prev" class="nav" aria-label="Previous image">‹</button>
+      <button id="next" class="nav" aria-label="Next image">›</button>
+    </div>
+  </dialog>
+  <script>
+    const gallery = document.querySelector("#gallery");
+    const dialog = document.querySelector("#lightbox");
+    const largeImage = document.querySelector("#largeImage");
+    let images = [], activeIndex = 0;
+
+    // The GitHub Actions workflow creates gallery-images.json from every image in /images.
+    // Supported formats: jpg, jpeg, png, webp, gif, avif.
+    async function init() {
+      try {
+        const response = await fetch("./gallery-images.json");
+        if (!response.ok) throw new Error("Image manifest not found");
+        images = await response.json();
+        if (!images.length) {
+          gallery.innerHTML = '<div class="empty">No images found yet. Add images to the images/ folder, then push your changes.</div>';
+          return;
+        }
+        images.forEach((src, index) => {
+          const panel = document.createElement("article");
+          panel.className = "panel" + (index === 0 ? " active" : "");
+          panel.tabIndex = 0;
+          panel.setAttribute("role", "button");
+          panel.setAttribute("aria-label", `Expand image ${index + 1}`);
+          const img = document.createElement("img");
+          img.src = src; img.alt = `Gallery image ${index + 1}`; img.loading = index < 3 ? "eager" : "lazy";
+          const caption = document.createElement("div");
+          caption.className = "caption";
+          const open = document.createElement("button");
+          open.className = "open"; open.type = "button"; open.textContent = "⤢";
+          open.setAttribute("aria-label", "View image fullscreen");
+          open.addEventListener("click", event => { event.stopPropagation(); showImage(index); });
+          caption.append(open); panel.append(img, caption);
+          panel.addEventListener("click", () => select(index));
+          panel.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") { event.preventDefault(); select(index); }
+          });
+          gallery.append(panel);
+        });
+      } catch (error) {
+        gallery.innerHTML = '<div class="empty">Could not load gallery-images.json. Make sure GitHub Pages is deployed using the included workflow.</div>';
+        console.error(error);
+      }
+    }
+    function fileTitle(src) {
+      const name = decodeURIComponent(src.split("/").pop().replace(/\.[^.]+$/, ""));
+      return name.replace(/[-_]+/g, " ");
+    }
+    function select(index) {
+      activeIndex = index;
+      [...gallery.children].forEach((panel, i) => panel.classList.toggle("active", i === index));
+    }
+    function showImage(index) {
+      activeIndex = index; largeImage.src = images[index]; largeImage.alt = fileTitle(images[index]);
+      if (!dialog.open) dialog.showModal();
+    }
+    function step(direction) { showImage((activeIndex + direction + images.length) % images.length); }
+    document.querySelector("#close").addEventListener("click", () => dialog.close());
+    document.querySelector("#prev").addEventListener("click", () => step(-1));
+    document.querySelector("#next").addEventListener("click", () => step(1));
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+    document.addEventListener("keydown", event => {
+      if (!dialog.open) return;
+      if (event.key === "ArrowLeft") step(-1);
+      if (event.key === "ArrowRight") step(1);
+    });
+    init();
+  </script>
+</body>
+</html>
