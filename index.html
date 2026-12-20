@@ -6,7 +6,10 @@
   <meta name="theme-color" content="#020100">
   <meta name="description" content="Limen.log — a collection of liminal spaces, suspended just outside normal reality.">
   
-  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">\n  <title>LIMEN.LOG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+  <title>LIMEN.LOG</title>
   <style>
     :root { color-scheme: dark; --bg:#020100; --white:#fff; --muted:rgba(255,255,255,.72); --line:rgba(255,255,255,.18); --radius:18px; }
     * { box-sizing:border-box; }
@@ -37,7 +40,9 @@
     .nav { top:50%; transform:translateY(-50%); border-radius:50%; width:48px;height:48px;font-size:26px; }
     #prev { left:12px; } #next { right:12px; }
     @media(max-width:700px) {
-      .site-shell { width:94vw; padding-top:24px; }\n      .hero-image { width:100%; height:auto; }\n      .definition-block { margin-left:16px; }
+      .site-shell { width:94vw; padding-top:24px; }
+      .hero-image { width:100%; height:auto; }
+      .definition-block { margin-left:16px; }
       #gallery { height:68vh; min-height:320px; gap:6px; }
       .panel { border-radius:12px; }
       .panel:hover,.panel:focus-visible { flex:7 1 0; }
@@ -74,15 +79,20 @@
     let images = [], activeIndex = 0;
     async function init() {
       try {
-        const response = await fetch("./gallery-images.json");
-        if (!response.ok) throw new Error("Image manifest not found");
-        images = await response.json();
+        images = [
+          "https://buoya42.github.io/limen.log/images/limen.log%20(1).png",
+          "https://buoya42.github.io/limen.log/images/limen.log%20(2).png",
+          "https://buoya42.github.io/limen.log/images/limen.log%20(3).png",
+          "https://buoya42.github.io/limen.log/images/limen.log%20(4).png",
+          "https://buoya42.github.io/limen.log/images/limen.log%20(5).png",
+          "https://buoya42.github.io/limen.log/images/limen.log%20(6).png"
+        ];
         if (!images.length) {
           gallery.innerHTML = '<div class="empty">No images found.</div>';
           gallery.style.visibility = "visible";
           return;
         }
-        const imageLoads = [];
+
         images.forEach((src, index) => {
           const panel = document.createElement("article");
           panel.className = "panel";
@@ -91,13 +101,9 @@
           panel.setAttribute("aria-label", `Open gallery image ${index + 1}`);
           const img = document.createElement("img");
           img.alt = `Liminal space ${index + 1}`;
-          img.loading = "lazy";\n          img.decoding = "async";
-          imageLoads.push(new Promise(resolve => {
-            img.addEventListener("load", resolve, { once:true });
-            img.addEventListener("error", resolve, { once:true });
-            img.src = src;
-            if (img.complete) resolve();
-          }));
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.src = src;
           panel.append(img);
           panel.addEventListener("click", () => showImage(index));
           panel.addEventListener("keydown", event => {
@@ -105,7 +111,6 @@
           });
           gallery.append(panel);
         });
-        await Promise.all(imageLoads);
         gallery.style.visibility = "visible";
       } catch(error) {
         gallery.innerHTML = '<div class="empty">Gallery could not load. Check the GitHub Pages deployment.</div>';
@@ -115,7 +120,8 @@
     }
     function showImage(index) {
       activeIndex = index;
-      largeImage.src = images[index];\n      largeImage.loading = "eager";
+      largeImage.src = images[index];
+      largeImage.loading = "eager";
       largeImage.alt = "Liminal space " + (index + 1);
       if (!dialog.open) dialog.showModal();
     }
