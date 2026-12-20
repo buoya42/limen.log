@@ -31,10 +31,12 @@ footer{padding:0 0 30px;color:#ffffff80;font-size:.95rem;display:flex;justify-co
 .loader-word-wrap{min-height:3.4rem;display:grid;place-items:center;position:relative}
 .loader-word{font:italic 400 clamp(1.7rem,5vw,3rem) "EB Garamond",Georgia,serif;letter-spacing:.08em;min-height:1.35em;opacity:.9;transition:opacity 500ms,filter 500ms;filter:blur(0)}
 .loader-word.swap{opacity:0;filter:blur(5px)}
-.loader-status{font:400 .78rem "IM Fell English SC",Georgia,serif;letter-spacing:.28em;color:#f4f0e970;margin-top:8px;text-transform:uppercase}
-.loader-name{font:400 clamp(2.6rem,8vw,5.3rem)/1 "IM Fell English SC",Georgia,serif;letter-spacing:.08em;margin-top:26px;opacity:0;transform:translateY(16px);text-shadow:0 0 28px #f4f0e91c;transition:opacity 1100ms ease,transform 1100ms cubic-bezier(.16,1,.3,1)}
+.loader-status{font:400 .72rem "IM Fell English SC",Georgia,serif;letter-spacing:.3em;color:#f4f0e970;margin-top:15px;text-transform:uppercase}
+.loader-line{height:2px;width:min(220px,52vw);background:#f4f0e91c;margin:24px auto 0;overflow:hidden;border-radius:4px;box-shadow:0 0 16px #f4f0e910}
+.loader-line:after{content:"";display:block;width:32%;height:100%;background:linear-gradient(90deg,transparent,#f4f0e9c9,transparent);animation:loader-progress 2.2s cubic-bezier(.4,0,.2,1) infinite}
+.loader-name{font:400 clamp(2.6rem,8vw,5.3rem)/1 "IM Fell English SC",Georgia,serif;letter-spacing:.08em;margin-top:22px;opacity:0;transform:translateY(16px);text-shadow:0 0 28px #f4f0e91c;transition:opacity 1100ms ease,transform 1100ms cubic-bezier(.16,1,.3,1)}
 
-.loader-name{font:400 clamp(2.6rem,8vw,5.3rem)/1 "IM Fell English SC",Georgia,serif;letter-spacing:.05em;margin-top:18px;opacity:0;transform:translateY(12px);transition:opacity 750ms ease,transform 750ms cubic-bezier(.16,1,.3,1)}
+
 .limen-loader.brand-show .loader-name{opacity:1;transform:translateY(0)}
 .loader-line{height:1px;width:min(180px,45vw);background:#f4f0e955;margin:20px auto 0;overflow:hidden}
 .loader-line:after{content:"";display:block;width:40%;height:100%;background:#f4f0e9;animation:loader-progress 1.4s ease-in-out infinite}
@@ -46,7 +48,7 @@ body.loading{overflow:hidden}
 </head>
 <body class="loading">
 <div class="limen-loader" id="limenLoader" aria-label="Loading LIMEN.LOG">
-  <div class="loader-inner"><div class="loader-word-wrap"><div class="loader-word" id="loaderWord">irreal</div></div><div class="loader-status" id="loaderStatus">loading...</div><div class="loader-name" id="loaderName">LIMEN.LOG</div><div class="loader-line"></div></div>
+  <div class="loader-inner"><div class="loader-word-wrap"><div class="loader-word" id="loaderWord">irreal</div></div><div class="loader-name" id="loaderName">LIMEN.LOG</div><div class="loader-line"></div><div class="loader-status" id="loaderStatus">loading...</div></div>
 </div>
 <main class="wrap">
 <header class="hero">
@@ -64,7 +66,7 @@ sources.forEach((src,i)=>{const a=document.createElement('button');a.className='
 function open(i){current=i;large.src=sources[i];large.alt='Liminal space '+(i+1);box.showModal()}function step(d){open((current+d+sources.length)%sources.length)}
 document.querySelector('#close').onclick=()=>box.close();document.querySelector('#prev').onclick=()=>step(-1);document.querySelector('#next').onclick=()=>step(1);box.addEventListener('click',e=>{if(e.target===box)box.close()});document.addEventListener('keydown',e=>{if(!box.open)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 const loader=document.querySelector('#limenLoader'),loaderWord=document.querySelector('#loaderWord');
-const unrealWords=['irreal','unreal','irréel','irreale','onwerkelijk','nerrealnyi (Russian)','nerrealnyi (Ukrainian)','nerreal (Belarusian)','fushigi (Japanese)','buhuan shixian (Chinese)','bihyeonsil (Korean)','ghayr waqi‘i (Arabic)','gerçek dışı (Turkish)','avastavik (Hindi)','obastob (Bengali)','ghair haqiqi (Persian)','irreal (Portuguese)','irreal (Romanian)','nerealno (Bulgarian)','ireal (Polish)','nerealno (Serbian)','irreal (Catalan)','irreal (Basque)'];
+const unrealWords=['irreal','unreal','irréel','irreale','onwerkelijk','nereálny','nerealnyi','nereálny','fushigi','bu huan shi xian','bihyeonsil','ghayr waqi‘i','gerçek dışı','avastavik','obastob','ghair haqiqi','ireal','niereal','nerealno','ireal','nerealno','irreal','irreal'];
 let wordIndex=0,wordTimer=setInterval(()=>{loaderWord.classList.add('swap');setTimeout(()=>{wordIndex=(wordIndex+1)%unrealWords.length;loaderWord.textContent=unrealWords[wordIndex];loaderWord.classList.remove('swap')},500)},2400);
 const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
 async function revealLimen(){
