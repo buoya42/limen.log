@@ -9,6 +9,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <title>LIMEN.LOG</title>
+<script>
+/* Always start LIMEN.LOG at the beginning of the page. */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+function resetPageScroll(){
+  document.documentElement.style.scrollBehavior = "auto";
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+resetPageScroll();
+window.addEventListener("pageshow", resetPageScroll);
+</script>
 <style>
 :root{color-scheme:dark;--bg:#050403;--ink:#f4f0e9;--line:#ffffff2b}
 *{box-sizing:border-box}
@@ -298,6 +310,7 @@ async function revealLimen(){
 
   await Promise.all([imagesReady,fontsReady,wait(reducedMotion?900:4300)]);
 
+  resetPageScroll();
   keepCycling=false;
   await wordSequence;
   loaderWord.classList.add("is-changing");
