@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="https://buoya42.github.io/limen.log/assets/banner.png" fetchpriority="high">
+
 <title>LIMEN.LOG</title>
 <script>
 /* Always start LIMEN.LOG at the beginning of the page. */
@@ -437,7 +437,7 @@ body.loading{overflow:hidden}
   background:#050403;
   opacity:1;
   visibility:visible;
-  transition:opacity 1050ms cubic-bezier(.22,.7,.18,1),visibility 1050ms;
+  transition:opacity 320ms ease,visibility 320ms;
 }
 .limen-loader::after{
   content:"";
@@ -663,7 +663,7 @@ sources.forEach((src,index)=>{
   const image=document.createElement("img");
   image.src=src;
   image.alt="";
-  image.loading=index<3?"eager":"lazy";
+  image.loading=index===0?"eager":"lazy";
   image.decoding="async";
   image.draggable=false;
   if(index===0)image.fetchPriority="high";
@@ -765,7 +765,7 @@ const words=[
 const wait=milliseconds=>new Promise(resolve=>window.setTimeout(resolve,milliseconds));
 
 async function showLanguageSequence(){
-  // English is always first; randomize the other translations without bias.
+  // English first, then a short randomized language glimpse; never hold up page rendering.
   const remaining=words.slice(1);
   for(let i=remaining.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
@@ -773,85 +773,36 @@ async function showLanguageSequence(){
   }
   const sequence=[words[0],...remaining];
   for(let i=1;i<sequence.length;i++){
-    await wait(1500);
+    await wait(240);
     loaderWord.classList.add("is-changing");
-    await wait(680);
+    await wait(120);
     loaderWord.textContent=sequence[i].text;
     loaderWord.lang=sequence[i].lang;
     loaderWord.dir=sequence[i].dir||"auto";
     loaderWord.classList.remove("is-changing");
   }
-  // Let the final translation remain visible before the LIMEN.LOG title appears.
-  await wait(900);
-}
-
-async function waitForImage(image){
-  // Force every gallery image to load now, including the initially lazy images.
-  if(image.loading==="lazy")image.loading="eager";
-
-  // Do not reveal the page because a timer expired: wait for this image to load or fail.
-  if(!image.complete){
-    await new Promise(resolve=>{
-      let settled=false;
-      const finish=()=>{
-        if(settled)return;
-        settled=true;
-        image.removeEventListener("load",finish);
-        image.removeEventListener("error",finish);
-        resolve();
-      };
-
-      image.addEventListener("load",finish);
-      image.addEventListener("error",finish);
-      // Cover images that completed between the first check and listener setup.
-      if(image.complete)finish();
-    });
-  }
-
-  // A load event means the bytes arrived; decode ensures the image is ready to paint.
-  if(image.naturalWidth>0&&typeof image.decode==="function"){
-    try{await image.decode()}catch(error){}
-  }
-}
-
-async function waitForFonts(){
-  if(!document.fonts)return;
-  try{
-    await Promise.race([
-      Promise.all([
-        document.fonts.load('italic 400 3rem "EB Garamond"'),
-        document.fonts.load('400 3rem "IM Fell English SC"'),
-        document.fonts.ready
-      ]),
-      wait(3500)
-    ]);
-  }catch(error){}
 }
 
 async function revealLimen(){
   if(!loader||!loaderWord)return;
 
-  const images=[bannerAsset,...document.querySelectorAll("#gallery img")];
-  const assetsReady=Promise.all([
-    Promise.all(images.map(waitForImage)),
-    waitForFonts()
-  ]);
-
-  // Wait for every image to load/decode (or fail), as well as the complete multilingual sequence.
-  await Promise.all([assetsReady,showLanguageSequence()]);
+  // Images and web fonts load independently in the background. Show the page promptly
+  // instead of blocking first paint until every image has downloaded and decoded.
+  showLanguageSequence().catch(()=>{});
+  await wait(650);
 
   resetPageScroll();
   loaderWord.classList.add("is-changing");
-  await wait(190);
+  await wait(120);
   loaderWord.textContent="limen.log";
   loaderWord.lang="en";
   loaderWord.dir="ltr";
   loaderWord.classList.remove("is-changing");
-  await wait(1100);
+  await wait(280);
 
   loader.classList.add("is-leaving");
   document.body.classList.remove("loading");
-  await wait(1100);
+  await wait(340);
   loader.remove();
 }
 
