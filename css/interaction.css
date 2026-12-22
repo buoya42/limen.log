@@ -1,0 +1,87 @@
+/* A quiet, custom-feeling page scrollbar that stays native and accessible. */
+html{
+  scrollbar-width:thin;
+  scrollbar-color:rgba(190,177,116,.34) #090705;
+}
+html::-webkit-scrollbar{width:7px;height:7px}
+html::-webkit-scrollbar-track{background:#090705}
+html::-webkit-scrollbar-thumb{
+  background:rgba(190,177,116,.28);
+  border:2px solid #090705;
+  border-radius:999px;
+}
+html::-webkit-scrollbar-thumb:hover{background:rgba(211,194,139,.48)}
+html::-webkit-scrollbar-corner{background:#090705}
+
+
+/* Touch accordion layouts: portrait phones stack panels vertically;
+   tablets and rotated phones use the desktop-style horizontal accordion. */
+@media(max-width:900px){
+  .gallery{
+    display:flex;
+    flex-direction:row;
+    gap:clamp(10px,1.5vw,16px);
+    height:min(66svh,620px);
+    min-height:360px;
+  }
+  .gallery .tile{
+    flex:1 1 0;
+    min-width:0;
+    min-height:0;
+    width:auto;
+    height:auto;
+    aspect-ratio:auto;
+    border-radius:16px;
+  }
+  .gallery .tile.is-active{flex:5 1 0}
+  /* Keep the touch accordion animated; use gentle easing rather than snapping. */
+  .gallery .tile{
+    transition:flex 460ms cubic-bezier(.22,1,.36,1),border-color 240ms ease;
+  }
+  .gallery .tile-info{
+    opacity:0;
+    transform:translateY(9px);
+    transition:opacity 300ms ease,transform 420ms cubic-bezier(.22,1,.36,1);
+  }
+  .gallery .tile.is-active .tile-info{
+    opacity:1;
+    transform:translateY(0);
+    transition-delay:80ms;
+  }
+  .gallery .tile::after{opacity:.22}
+  .gallery .tile.is-active::after{opacity:1}
+}
+@media(max-width:600px) and (orientation:portrait){
+  .gallery{
+    flex-direction:column;
+    height:min(72svh,760px);
+    min-height:490px;
+    gap:9px;
+  }
+  .gallery .tile{
+    flex:1 1 0;
+    width:100%;
+    min-height:0;
+    border-radius:13px;
+  }
+  .gallery .tile.is-active{flex:5 1 0}
+  .gallery .tile-info{left:16px;right:16px;bottom:15px;gap:6px}
+  .gallery .tile-kicker{font-size:.56rem;letter-spacing:.17em}
+  .gallery .tile-title{font-size:clamp(1.25rem,6vw,1.8rem)}
+  .gallery .tile-description{font-size:clamp(.88rem,3.5vw,1rem);line-height:1.28}
+  .gallery .tile-hint{font-size:.52rem;margin-top:3px}
+}
+@media(max-width:600px) and (orientation:landscape){
+  .gallery{
+    flex-direction:row;
+    height:min(68svh,460px);
+    min-height:250px;
+  }
+  .gallery .tile{flex:1 1 0;border-radius:12px}
+  .gallery .tile.is-active{flex:5 1 0}
+  .gallery .tile-info{left:10px;right:10px;bottom:12px;gap:5px}
+  .gallery .tile-title{font-size:clamp(1rem,3vw,1.5rem)}
+  .gallery .tile-description{font-size:clamp(.75rem,2vw,.92rem)}
+  .gallery .tile-kicker{font-size:.48rem;letter-spacing:.12em}
+  .gallery .tile-hint{font-size:.46rem;letter-spacing:.12em}
+}
