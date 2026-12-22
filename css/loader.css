@@ -1,0 +1,94 @@
+/* LIMEN.LOG opening sequence — a single centered composition. */
+body.loading{overflow:hidden}
+.limen-loader{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100vh;
+  height:100svh;
+  overflow:hidden;
+  padding:clamp(22px,5vw,56px);
+  color:var(--ink);
+  background:#050403;
+  opacity:1;
+  visibility:visible;
+  transition:opacity 1050ms cubic-bezier(.22,.7,.18,1),visibility 1050ms;
+}
+.limen-loader::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  display:none;
+}
+.loader-content{
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:min(100%,560px);
+  min-height:238px;
+  margin:0 auto;
+  text-align:center;
+}
+.loader-word-stage{
+  display:grid;
+  place-items:center;
+  width:100%;
+  min-height:clamp(66px,10vw,104px);
+  margin:0;
+}
+.loader-word{
+  display:block;
+  width:100%;
+  padding:0 8px;
+  color:rgba(244,240,233,.91);
+  font:italic 400 clamp(2.15rem,6vw,3.8rem)/1.12 "EB Garamond",Georgia,serif;
+  letter-spacing:.045em;
+  text-align:center;
+  text-wrap:balance;
+  opacity:1;
+  transition:opacity 240ms ease;
+}
+.loader-word.is-changing{
+  opacity:0;
+}
+.loader-progress{
+  position:relative;
+  width:min(224px,54vw);
+  height:2px;
+  margin:26px auto 0;
+  overflow:hidden;
+  border-radius:10px;
+  background:rgba(244,240,233,.13);
+}
+.loader-progress span{
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:-38%;
+  width:34%;
+  border-radius:inherit;
+  background:rgba(244,240,233,.55);
+}
+.loader-status{
+  margin-top:14px;
+  color:rgba(244,240,233,.48);
+  font:400 .72rem/1 "IM Fell English SC",Georgia,serif;
+  letter-spacing:.32em;
+  text-transform:uppercase;
+}
+.limen-loader.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+@media(max-width:520px){
+  .loader-content{min-height:210px}
+  .loader-progress{margin-top:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  .limen-loader,.loader-word{transition:none!important}
+  .loader-progress span{animation:none!important;left:0;width:100%;background:rgba(244,240,233,.55)}
+}
