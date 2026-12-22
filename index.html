@@ -765,8 +765,13 @@ const words=[
 const wait=milliseconds=>new Promise(resolve=>window.setTimeout(resolve,milliseconds));
 
 async function showLanguageSequence(){
-  // Keep English first, then shuffle the remaining translations for each visit.
-  const sequence=[words[0],...words.slice(1).sort(()=>Math.random()-.5)];
+  // English is always first; randomize the other translations without bias.
+  const remaining=words.slice(1);
+  for(let i=remaining.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [remaining[i],remaining[j]]=[remaining[j],remaining[i]];
+  }
+  const sequence=[words[0],...remaining];
   for(let i=1;i<sequence.length;i++){
     await wait(1500);
     loaderWord.classList.add("is-changing");
