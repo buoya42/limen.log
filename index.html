@@ -518,9 +518,20 @@ html::-webkit-scrollbar-corner{background:#090705}
     border-radius:16px;
   }
   .gallery .tile.is-active{flex:5 1 0}
-  .gallery .tile{transition:none}
-  .gallery .tile-info{opacity:0}
-  .gallery .tile.is-active .tile-info{opacity:1}
+  /* Keep the touch accordion animated; use gentle easing rather than snapping. */
+  .gallery .tile{
+    transition:flex 460ms cubic-bezier(.22,1,.36,1),border-color 240ms ease;
+  }
+  .gallery .tile-info{
+    opacity:0;
+    transform:translateY(9px);
+    transition:opacity 300ms ease,transform 420ms cubic-bezier(.22,1,.36,1);
+  }
+  .gallery .tile.is-active .tile-info{
+    opacity:1;
+    transform:translateY(0);
+    transition-delay:80ms;
+  }
   .gallery .tile::after{opacity:.22}
   .gallery .tile.is-active::after{opacity:1}
 }
@@ -768,13 +779,10 @@ async function waitForImage(image){
 async function waitForFonts(){
   if(!document.fonts)return;
   try{
-    await Promise.race([
-      Promise.all([
-        document.fonts.load('italic 400 3rem "EB Garamond"'),
-        document.fonts.load('400 3rem "IM Fell English SC"'),
-        document.fonts.ready
-      ]),
-      wait(3500)
+    await Promise.all([
+      document.fonts.load('italic 400 3rem "EB Garamond"'),
+      document.fonts.load('400 3rem "IM Fell English SC"'),
+      document.fonts.ready
     ]);
   }catch(error){}
 }
