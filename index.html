@@ -42,7 +42,7 @@ window.addEventListener("pageshow", resetPageScroll);
 <header class="hero">
 <div class="intro"><h1>LIMEN.LOG</h1><div class="definition"><div class="word"><em>liminal</em> <span>/ˈlɪm.ɪ.nəl/</span></div><p>From Latin <i>līmen</i> (“threshold”), an eerie, endless transitional space suspended just outside normal reality.</p></div></div>
 </header>
-<section class="gallery-area" aria-label="About us"><div class="gallery-heading"><div class="gallery-heading-copy"><span class="eyebrow">A CLOSER LOOK</span><p>Six fragments. One unfolding story.</p></div><div class="section-readout" id="sectionReadout" aria-live="polite" aria-label="No gallery card selected, 6 total"><span id="activeSection">—</span><span class="readout-divider">/</span><span>06</span></div></div><div class="gallery" id="gallery"></div></section><section class="manifesto" aria-label="A note about this space"><div class="manifesto-rule"><span>AN OPEN NOTE</span><span>06 / 06</span></div><div class="manifesto-content"><div class="manifesto-heading"><span class="eyebrow">BEYOND THE SURFACE</span><h2>A little more<br><em>about this place.</em></h2></div><div class="manifesto-copy"><p>The story behind this space belongs here: who you are, what brings you together, and what you hope people take away from it.</p><span>YOUR STORY · YOUR WORDS · YOUR SPACE</span></div></div></section>
+<section class="gallery-area" aria-label="About us"><div class="gallery-heading"><div class="gallery-heading-copy"><span class="eyebrow">A CLOSER LOOK</span><p>Six fragments. One unfolding story.</p></div><div class="section-readout" id="sectionReadout" aria-live="polite" aria-label="No gallery card selected, 6 total"><span id="activeSection">—</span><span class="readout-divider">/</span><span>06</span></div></div><div class="gallery" id="gallery"></div></section><section class="manifesto" aria-label="A note about this space"><div class="manifesto-rule"><span>AN OPEN NOTE</span><span>06 / 06</span></div><div class="manifesto-content"><div class="manifesto-heading"><span class="eyebrow">BEYOND THE SURFACE</span><h2>A little more<br><em>about this place.</em></h2></div><div class="manifesto-copy"><p>It began with a wanderer, written in code to roam worlds with nothing to find. In time, the empty worlds became real: forgotten buildings, quiet corridors, walls marked by two friends. Then the marks grew quieter, and the places themselves began to speak. LIMEN.LOG is what remains of that journey — a record of places caught somewhere between presence and absence.</p><span>KAIDO · AWITAX · THE SPACE BETWEEN</span></div></div></section>
 <footer class="site-footer"><span>Somewhere between here and elsewhere.</span><span class="footer-mark">LIMEN.LOG <i>—</i> THE SPACE BETWEEN</span></footer>
 </main>
 <script>
@@ -69,14 +69,46 @@ function refreshActiveSection(){
     );
   }
 }
-// Temporary copy: replace these titles and descriptions with your own text later.
+// Six fragments tracing the project from digital wandering to liminal photography.
 const canHover=window.matchMedia("(hover:hover) and (pointer:fine)").matches;
-const sections=sources.map((src,index)=>({
-  kicker:String(index+1).padStart(2,"0")+" / ABOUT",
-  title:"Your title goes here",
-  description:"Your text about this part of your purpose will appear here.",
-  extra:""
-}));
+const sections=[
+  {
+    kicker:"01 / 2022 · THE BEGINNING",
+    title:"The First Wanderer",
+    description:"A bot, written to roam empty Minecraft worlds and forgotten servers. Before the camera, there was a machine searching for something it couldn't name.",
+    extra:""
+  },
+  {
+    kicker:"02 / 2024–25 · URBEX",
+    title:"Outside the Screen",
+    description:"The empty worlds became real. Kaido and Awitax wandered through abandoned buildings, quiet corridors and places left behind.",
+    extra:""
+  },
+  {
+    kicker:"03 / 2024–25 · MARKS",
+    title:"Leaving a Trace",
+    description:"Walls became canvases. Spray paint left small traces in places slowly disappearing from memory — proof that someone had passed through.",
+    extra:""
+  },
+  {
+    kicker:"04 / 2026 · THE QUIET SHIFT",
+    title:"The Quiet Shift",
+    description:"Somewhere along the way, the places became more important than what we left in them: the silence, the light, the strange familiarity.",
+    extra:""
+  },
+  {
+    kicker:"05 / 2026 · LIMINALITY",
+    title:"Places Between",
+    description:"We began looking for spaces caught between presence and absence. Ordinary places, emptied of purpose, holding something we couldn't quite explain.",
+    extra:""
+  },
+  {
+    kicker:"06 / THE PRESENT · AN ARCHIVE",
+    title:"LIMEN.LOG",
+    description:"Perhaps it was always the same thing: wandering through places that no longer belong to anyone, searching just beyond the familiar. A record of worlds that almost exist.",
+    extra:""
+  }
+];
 
 sources.forEach((src,index)=>{
   const section=sections[index];
